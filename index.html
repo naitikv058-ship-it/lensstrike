@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Light War</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0b0f14;color:#fff;font-family:system-ui,sans-serif;overflow:hidden;height:100vh;height:100dvh}
+video{position:fixed;inset:0;width:100%;height:100%;object-fit:cover}
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:#0b0f14ee;z-index:3}
+.hide{display:none!important}
+button,input{font-size:20px;padding:14px;border-radius:12px;border:0;width:100%;max-width:280px;text-align:center}
+button{background:#e53935;color:#fff;font-weight:700}
+button:disabled{opacity:.4}
+#cross{position:fixed;left:50%;top:50%;width:56px;height:56px;margin:-28px;border:3px solid #fff;border-radius:50%;z-index:1}
+#cross::after{content:"";position:absolute;left:22px;top:22px;width:6px;height:6px;border-radius:50%;background:#fff}
+#cross.on{border-color:#ff1744}
+#hud{position:fixed;top:12px;left:12px;right:12px;z-index:2;text-shadow:0 0 4px #000}
+.bar{height:14px;background:#0008;border-radius:7px;overflow:hidden;margin:4px 0 8px}
+.bar i{display:block;height:100%;width:100%;background:#43a047;transition:width .2s}
+#enemy i{background:#e53935}
+#fire{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);width:110px;height:110px;border-radius:50%;z-index:2;touch-action:manipulation}
+#flash{position:fixed;inset:0;background:red;opacity:0;pointer-events:none;z-index:2;transition:opacity .25s}
+#msg{position:fixed;bottom:150px;width:100%;text-align:center;z-index:2;text-shadow:0 0 4px #000;font-size:18px}
+</style>
+</head>
+<body>
+<video id="cam" autoplay playsinline muted></video>
+<div id="cross" class="hide"></div>
+<div id="hud" class="hide">आप <span id="myN">100</span><div class="bar" id="me"><i></i></div>दुश्मन <span id="opN">100</span><div class="bar" id="enemy"><i></i></div></div>
+<div id="flash"></div>
+<div id="msg"></div>
+<button id="fire" class="hide">FIRE</button>
+
+<div class="screen" id="menu">
+  <h1>🔫 Light War</h1>
+  <button id="create">Room बनाओ</button>
+  <input id="code" inputmode="numeric" maxlength="4" placeholder="4 अंक का code">
+  <button id="join">Join करो</button>
+  <button id="solo" style="background:#37474f">अकेले practice</button>
+  <p id="status"></p>
+</div>
+
+<div class="screen hide" id="end">
+  <h1 id="endTitle"></h1>
+  <p id="endText"></p>
+  <button id="again">दोबारा खेलो</button>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const video = $('cam');
+let model, peer, conn, audio, solo=false, playing=false, friendReady=false, meReady=false;
+let myHp=100, opHp=100, people=[], lastShot=0;
+
+const status = t => $('status').textContent = t;
+const msg = t => $('msg').textContent = t;
+const send = o => { if (conn && conn.open) conn.send(o); };
+
+function beep(freq, dur){
+  if(!audio) return;
+  const o=audio.createOscillator(), g=audio.createGain();
+  o.type='sawtooth';
+  o.frequency.setValueAtTime(freq,audio.currentTime);
+  o.frequency.exponentialRampToValueAtTime(60,audio.currentTime+dur);
+  g.gain.setValueAtTime(.3,audio.currentTime);
+  g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+dur);
+  o.connect(g).connect(audio.destination);
+  o.start(); o.stop(audio.currentTime+dur);
+}
+
+async function setup(){
+  if(meReady) return;
+  if(!window.cocoSsd || !window.Peer) throw new Error('internet check करो और page reload करो');
+  audio = audio || new (window.AudioContext||window.webkitAudioContext)();
+  audio.resume();
+  status('कैमरा चालू हो रहा है...');
+  video.srcObject = await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});
+  await video.play();
+  status('AI load हो रहा है (पहली बार थोड़ा time लगेगा)...');
+  model = await cocoSsd.load({base:'lite_mobilenet_v2'});
+  meReady = true;
+  try { await navigator.wakeLock.request('screen'); } catch(e){}
+  detect();
+}
+
+// क्या निशाना किसी इंसान पर है?
+function aimed(){
+  const vw=video.videoWidth, vh=video.videoHeight;
+  if(!vw) return false;
+  const x=vw/2, y=vh/2;   // object-fit:cover में screen का बीच = video का बीच
+  return people.some(p=>{
+    const [bx,by,bw,bh]=p.bbox;
+    return x>bx+bw*.1 && x<bx+bw*.9 && y>by && y<by+bh;
+  });
+}
+
+async function detect(){
+  try{
+    const found = await model.detect(video);
+    people = found.filter(f=>f.class==='person' && f.score>.5);
+  }catch(e){ people=[]; }
+  $('cross').classList.toggle('on', aimed());
+  setTimeout(detect,120);
+}
+
+function draw(){
+  $('myN').textContent=myHp; $('opN').textContent=opHp;
+  $('me').firstElementChild.style.width=myHp+'%';
+  $('enemy').firstElementChild.style.width=opHp+'%';
+}
+
+function start(){
+  myHp=opHp=100; playing=true; draw(); msg('');
+  $('menu').classList.add('hide'); $('end').classList.add('hide');
+  for(const id of ['hud','cross','fire']) $(id).classList.remove('hide');
+}
+
+function finish(won){
+  playing=false;
+  $('endTitle').textContent = won ? '🏆 Winner!' : '💀 आप मारे गए';
+  $('endText').textContent = won ? (solo?'Practice पूरी!':'दोस्त out हो गया') : 'आपका दोस्त जीत गया';
+  $('end').classList.remove('hide');
+}
+
+$('fire').onclick = () => {
+  if(!playing || Date.now()-lastShot<700) return;
+  lastShot=Date.now();
+  beep(900,.15);
+  if(!aimed()){ msg('Miss'); return; }
+  msg('💥 Hit!');
+  navigator.vibrate && navigator.vibrate(40);
+  if(solo){ opHp=Math.max(0,opHp-10); draw(); if(!opHp) finish(true); }
+  else send({t:'hit'});
+};
+
+function onData(d){
+  if(d.t==='ready'){ friendReady=true; if(!playing) start(); }
+  else if(d.t==='hit' && playing){
+    myHp=Math.max(0,myHp-10); draw();
+    send({t:'hp',hp:myHp});
+    beep(200,.3); navigator.vibrate && navigator.vibrate(200);
+    $('flash').style.opacity=.5; setTimeout(()=>$('flash').style.opacity=0,200);
+    if(!myHp) finish(false);
+  }
+  else if(d.t==='hp' && playing){ opHp=d.hp; draw(); if(!opHp) finish(true); }
+  else if(d.t==='again') start();
+}
+
+function wire(c){
+  conn=c;
+  c.on('data',onData);
+  c.on('open',()=>send({t:'ready'}));
+  c.on('close',()=>{ playing=false; msg('दोस्त disconnect हो गया। Page reload करो।'); status('दोस्त disconnect हो गया'); });
+}
+
+const lock = v => ['create','join','solo'].forEach(id=>$(id).disabled=v);
+function fail(e){ lock(false); status('दिक्कत: '+(e.type||e.message||e)); }
+
+function host(){
+  const code=String(Math.floor(1000+Math.random()*9000));
+  peer=new Peer('lightwar-game-'+code);
+  peer.on('open',()=>status('Code: '+code+' — दोस्त को बताओ और रुको'));
+  peer.on('connection',c=>{ if(conn) c.close(); else wire(c); });
+  peer.on('error',e=>{ if(e.type==='unavailable-id'){ peer.destroy(); host(); } else fail(e); });
+}
+
+$('create').onclick = async()=>{ lock(true); try{ await setup(); host(); }catch(e){ fail(e); } };
+
+$('join').onclick = async()=>{
+  const code=$('code').value.trim();
+  if(!/^\d{4}$/.test(code)) return status('4 अंक का code डालो');
+  lock(true);
+  try{
+    await setup(); status('जुड़ रहे हैं...');
+    if(peer) peer.destroy();
+    conn=null;
+    peer=new Peer();
+    peer.on('open',()=>wire(peer.connect('lightwar-game-'+code,{reliable:true})));
+    peer.on('error',fail);
+  }catch(e){ fail(e); }
+};
+
+$('solo').onclick = async()=>{ lock(true); try{ await setup(); solo=true; start(); }catch(e){ fail(e); } };
+$('again').onclick = ()=>{ send({t:'again'}); start(); };
+</script>
+</body>
+</html>
