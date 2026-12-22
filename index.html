@@ -8,166 +8,205 @@
 <link rel="icon" href="icon-192.png">
 <meta name="theme-color" content="#0b0f14">
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
+*{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none}
 body{background:#0b0f14;color:#fff;font-family:system-ui,sans-serif;overflow:hidden;height:100vh;height:100dvh}
-video{position:fixed;inset:0;width:100%;height:100%;object-fit:cover}
-.screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:#0b0f14ee;z-index:3}
+video{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .2s}
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;gap:8px;padding:12px;text-align:center;z-index:5;overflow:auto;background:radial-gradient(circle at 50% 30%,#4a1018ee,#0b0f14f7 70%);align-items:center}
+.screen>:first-child{margin-top:auto}.screen>:last-child{margin-bottom:auto}
 .hide{display:none!important}
-button,input,select{font-size:20px;padding:14px;border-radius:12px;border:0;width:100%;max-width:280px;text-align:center}
-button{background:#e53935;color:#fff;font-weight:700}
+button,input,select{font-size:17px;padding:10px;border-radius:12px;border:0;width:100%;max-width:280px;text-align:center}
+button{background:linear-gradient(#ff5252,#c62828);color:#fff;font-weight:700;flex:none}
 button:disabled{opacity:.4}
-#cross{position:fixed;left:50%;top:50%;width:56px;height:56px;margin:-28px;border:3px solid #fff;border-radius:50%;z-index:1}
-#cross::after{content:"";position:absolute;left:22px;top:22px;width:6px;height:6px;border-radius:50%;background:#fff}
-#cross.on{border-color:#ff1744}
-#hud{position:fixed;top:12px;left:12px;right:12px;font-size:15px;z-index:2;text-shadow:0 0 4px #000}
-.bar{height:14px;background:#0008;border-radius:7px;overflow:hidden;margin:4px 0 8px}
-.bar i{display:block;height:100%;width:100%;background:#43a047;transition:width .2s}
-.dot{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:8px;vertical-align:middle}
-#lobby div{font-size:20px}
-#fire{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);width:110px;height:110px;border-radius:50%;z-index:2;touch-action:manipulation}
-#flash{position:fixed;inset:0;background:red;opacity:0;pointer-events:none;z-index:2;transition:opacity .25s}
-#msg{position:fixed;bottom:150px;width:100%;text-align:center;z-index:2;text-shadow:0 0 4px #000;font-size:18px}
+.row{display:flex;gap:8px;width:100%;max-width:420px}
+.row>*{flex:1;min-width:0}
+h1{font-size:34px;letter-spacing:6px;color:#ffd600;text-shadow:0 3px 0 #c62828}
+#menu img{animation:pop .8s ease-out}
+@keyframes pop{from{transform:scale(0) rotate(-180deg)}to{transform:none}}
+#cross{position:fixed;left:50%;top:50%;width:44px;height:44px;margin:-22px;border:2px solid #fff;border-radius:50%;z-index:2;pointer-events:none}
+#cross::after{content:"";position:absolute;left:18px;top:18px;width:4px;height:4px;border-radius:50%;background:#fff}
+#cross.on{border-color:#ff1744;box-shadow:0 0 12px #ff1744}
+#cross.mark{transform:scale(1.5) rotate(45deg);border-style:dashed;border-color:#ffd600}
+#scope{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(circle at center,transparent 0 37vh,#000 38vh)}
+#scope::before,#scope::after{content:"";position:absolute;background:#0f0a}
+#scope::before{left:50%;top:12vh;height:76vh;width:1px}
+#scope::after{top:50%;left:calc(50% - 38vh);width:76vh;height:1px}
+#hud{position:fixed;top:8px;left:8px;width:150px;z-index:3;text-shadow:0 0 4px #000;font-size:12px;pointer-events:none}
+.bar{height:7px;background:#0008;border-radius:4px;overflow:hidden;margin:1px 0 4px}
+.bar i{display:block;height:100%}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px}
+#feed{position:fixed;top:8px;right:10px;z-index:3;font-size:12px;text-align:right;text-shadow:0 0 4px #000}
+#gun{position:fixed;bottom:-6px;left:50%;width:52vh;z-index:2;pointer-events:none}
+#gun.kick{animation:kick .15s}
+@keyframes kick{40%{transform:translate(8px,18px) rotate(4deg)}}
+.pad{position:fixed;z-index:3;border-radius:50%;width:62px;height:62px;padding:0;font-size:13px;opacity:.88;touch-action:none;background:#000a;border:2px solid #fff8}
+#fire{right:22px;bottom:22px;width:104px;height:104px;font-size:20px;background:#d32f2fdd}
+#scopeB{right:140px;bottom:18px}#reload{right:36px;bottom:140px}#nade{right:110px;bottom:106px}
+#mine{left:16px;bottom:18px}#med{left:90px;bottom:18px}
+#ammo{position:fixed;left:16px;bottom:90px;z-index:3;font-size:16px;font-weight:700;text-shadow:0 0 4px #000}
+#flash,#boom{position:fixed;inset:0;opacity:0;pointer-events:none;z-index:4;transition:opacity .25s}
+#flash{background:red}#boom{background:radial-gradient(#fff,#ff9100 30%,#d50000 60%,transparent 75%)}
+#msg{position:fixed;top:22%;width:100%;text-align:center;z-index:3;text-shadow:0 0 5px #000;font-size:20px;font-weight:700;pointer-events:none}
+#lobby{display:grid;grid-template-columns:1fr 1fr;gap:4px 20px;text-align:left}
 </style>
 </head>
 <body>
 <video id="cam" autoplay playsinline muted></video>
-<div id="cross" class="hide"></div>
-<div id="hud" class="hide"></div>
-<div id="flash"></div>
-<div id="msg"></div>
-<button id="fire" class="hide">FIRE</button>
+<div id="scope" class="hide"></div>
+<div id="play" class="hide">
+  <div id="cross"></div><div id="hud"></div><div id="feed"></div>
+  <svg id="gun" viewBox="0 0 120 100"></svg>
+  <div id="ammo"></div>
+  <button class="pad" id="fire">FIRE</button>
+  <button class="pad" id="scopeB">SCOPE</button>
+  <button class="pad" id="reload">RELOAD</button>
+  <button class="pad" id="nade"></button>
+  <button class="pad" id="mine"></button>
+  <button class="pad" id="med"></button>
+</div>
+<div id="flash"></div><div id="boom"></div><div id="msg"></div>
 
 <div class="screen" id="menu">
-  <img src="icon-192.png" width="96" height="96" alt="">
-  <h1>Light War</h1>
-  <select id="size">
-    <option value="2">2 लोग</option>
-    <option value="4" selected>4 लोग</option>
-    <option value="6">6 लोग</option>
-  </select>
-  <button id="create">Room बनाओ</button>
-  <input id="code" inputmode="numeric" maxlength="4" placeholder="4 अंक का code">
-  <button id="join">Join करो</button>
-  <button id="solo" style="background:#37474f">अकेले practice</button>
+  <img src="icon-192.png" width="64" height="64" alt="">
+  <h1>LIGHT WAR</h1>
+  <div class="row"><select id="gunSel"></select>
+  <select id="size"><option value="2">2 लोग</option><option value="4" selected>4 लोग</option><option value="6">6 लोग</option><option value="7">7 लोग</option></select></div>
+  <div class="row"><button id="create">Room बनाओ</button><button id="solo" style="background:#37474f">Practice</button></div>
+  <div class="row"><input id="code" inputmode="numeric" maxlength="4" placeholder="4 अंक का code"><button id="join">Join करो</button></div>
   <p id="status"></p>
 </div>
-
 <div class="screen hide" id="room">
   <h2 id="roomCode"></h2>
   <div id="lobby"></div>
   <p id="wear"></p>
+  <select id="gunSel2"></select>
   <button id="startBtn" class="hide">Game शुरू करो</button>
 </div>
-
 <div class="screen hide" id="end">
   <h1 id="endTitle"></h1>
   <p id="endText"></p>
   <button id="again">दोबारा खेलो</button>
 </div>
-
 <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const video = $('cam');
-const P=[['लाल','#e53935'],['नीला','#1e88e5'],['हरा','#43a047'],['पीला','#fdd835'],['गुलाबी','#ec407a'],['फ़िरोज़ी','#00bcd4']];
-let size=4;
-let model, peer, conn, audio, solo=false, host=false, meReady=false, me=0, roomCode='';
-let S={phase:'menu', p:[], size:4};   // p[i] = {hp} या null
-let conns=[], people=[], lastShot=0;
-const status = t => $('status').textContent = t;
-const msg = t => $('msg').textContent = t;
+const P=[['लाल','#e53935'],['नीला','#1e88e5'],['हरा','#43a047'],['पीला','#fdd835'],['गुलाबी','#ec407a'],['फ़िरोज़ी','#00bcd4'],['बैंगनी','#7e57c2']];
+const GUNS=[
+ {n:'Pistol',dmg:15,gap:400,mag:12,zoom:1.8,snd:900,art:'<path fill="#555" d="M35 40h55v18H68l-6 42H42l6-42H35z"/><path fill="#222" d="M40 34h55v12H40z"/>'},
+ {n:'Rifle',dmg:8,gap:160,mag:30,zoom:2.2,auto:true,snd:700,art:'<path fill="#444" d="M8 45h85v20H70l8 35H58l-7-35H38v25H24V65H8z"/><path fill="#222" d="M20 38h30v8H20zM0 50h10v8H0z"/>'},
+ {n:'Sniper',dmg:60,gap:1500,mag:5,zoom:4,snd:1400,art:'<path fill="#33691e" d="M2 55h90l24 8v22L78 72H62l-4 22H44l2-22H20v-8H2z"/><path fill="#111" d="M35 38h42v13H35zM47 50h6v6h-6zM63 50h6v6h-6z"/>'},
+ {n:'Shotgun',dmg:35,gap:900,mag:6,zoom:1.6,snd:400,art:'<path fill="#222" d="M5 45h75v9H5zM5 56h75v9H5z"/><path fill="#6d4c41" d="M30 62h35v12H30zM75 45h25l18 45H96L78 66h-3z"/>'}
+];
+let model, peer, conn, audio, solo=false, host=false, meReady=false, me=0, roomCode='', size=4;
+let S={phase:'menu', p:[], size:4, feed:[]};
+let conns=[], people=[], lastShot=0, gun=0, ammo=12, reloading=false, scoped=false, nades=2, mines=1, meds=1, mineUntil=0, holding=null;
 
-function beep(freq, dur){
+const status = t => $('status').textContent = t;
+let msgT; const msg = t => { $('msg').textContent=t; clearTimeout(msgT); msgT=setTimeout(()=>$('msg').textContent='',1500); };
+function beep(freq,dur){
   if(!audio) return;
-  const o=audio.createOscillator(), g=audio.createGain();
+  const o=audio.createOscillator(), g=audio.createGain(), t=audio.currentTime;
   o.type='sawtooth';
-  o.frequency.setValueAtTime(freq,audio.currentTime);
-  o.frequency.exponentialRampToValueAtTime(60,audio.currentTime+dur);
-  g.gain.setValueAtTime(.3,audio.currentTime);
-  g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+dur);
-  o.connect(g).connect(audio.destination);
-  o.start(); o.stop(audio.currentTime+dur);
+  o.frequency.setValueAtTime(freq,t); o.frequency.exponentialRampToValueAtTime(40,t+dur);
+  g.gain.setValueAtTime(.3,t); g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  o.connect(g).connect(audio.destination); o.start(); o.stop(t+dur);
 }
+const buzz = v => navigator.vibrate && navigator.vibrate(v);
+function blink(id,o){ $(id).style.opacity=o; setTimeout(()=>$(id).style.opacity=0,220); }
 
 async function setup(){
   if(meReady) return;
-  if(!window.cocoSsd || !window.Peer) throw new Error('internet check करो और page reload करो');
+  if(!window.cocoSsd || !window.Peer) throw new Error('internet check करो और app दोबारा खोलो');
   audio = audio || new (window.AudioContext||window.webkitAudioContext)();
   audio.resume();
   status('कैमरा चालू हो रहा है...');
-  video.srcObject = await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});
+  video.srcObject = await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280},height:{ideal:720},aspectRatio:{ideal:16/9}},audio:false});
   await video.play();
-  status('AI load हो रहा है (पहली बार थोड़ा time लगेगा)...');
+  status('AI load हो रहा है...');
   model = await cocoSsd.load({base:'lite_mobilenet_v2'});
-  meReady = true;
+  meReady = true; status('');
   try { await navigator.wakeLock.request('screen'); } catch(e){}
   detect();
 }
 
-// क्या निशाना किसी इंसान पर है?
-function aimed(){
-  const vw=video.videoWidth, vh=video.videoHeight;
-  if(!vw) return false;
-  const x=vw/2, y=vh/2;   // object-fit:cover में screen का बीच = video का बीच
-  return people.some(p=>{
-    const [bx,by,bw,bh]=p.bbox;
-    return x>bx+bw*.1 && x<bx+bw*.9 && y>by && y<by+bh;
-  });
+// निशाने पर कौन सा इंसान है
+function aimedPerson(){
+  const x=video.videoWidth/2, y=video.videoHeight/2;
+  return people.find(p=>{ const [bx,by,bw,bh]=p.bbox; return x>bx && x<bx+bw && y>by && y<by+bh; });
 }
-
 async function detect(){
-  try{
-    const found = await model.detect(video);
-    people = found.filter(f=>f.class==='person' && f.score>.5);
-  }catch(e){ people=[]; }
-  $('cross').classList.toggle('on', aimed());
+  try{ people=(await model.detect(video)).filter(f=>f.class==='person' && f.score>.4); }catch(e){ people=[]; }
+  const on=!!aimedPerson();
+  $('cross').classList.toggle('on', on);
+  if(on && Date.now()<mineUntil){ mineUntil=0; explode([aimedPerson()],50,'Mine'); }
   setTimeout(detect,120);
 }
 
-// निशाने के बीच वाला रंग पहचानो
-const cv=document.createElement('canvas'); cv.width=cv.height=24;
+const cv=document.createElement('canvas'); cv.width=cv.height=32;
 const cx=cv.getContext('2d',{willReadFrequently:true});
 function hueIndex(r,g,b){
   const max=Math.max(r,g,b), d=max-Math.min(r,g,b);
-  if(max<60 || d/max<.45) return -1;
+  if(max<50 || d/max<.35) return -1;
   let h = max===r ? ((g-b)/d+6)%6 : max===g ? (b-r)/d+2 : (r-g)/d+4;
   h*=60;
   if(h<12||h>=345) return 0;
   if(h>=290) return 4;
-  if(h>=208&&h<265) return 1;
-  if(h>=175&&h<205) return 5;
-  if(h>=80&&h<160) return 2;
+  if(h>=255) return 6;
+  if(h>=205) return 1;
+  if(h>=175) return 5;
+  if(h>=80&&h<165) return 2;
   if(h>=40&&h<70) return 3;
   return -1;
 }
-function aimColor(){
-  const vw=video.videoWidth, vh=video.videoHeight, n=Math.min(vw,vh)*.07;
-  cx.drawImage(video,vw/2-n/2,vh/2-n/2,n,n,0,0,24,24);
-  const d=cx.getImageData(0,0,24,24).data, c=[0,0,0,0,0,0];
+const enemies = () => S.p.map((q,i)=>q&&q.hp>0&&i!==me?i:-1).filter(i=>i>=0);
+// किस दुश्मन पर लगी: एक ही बचा हो तो वही, वरना छाती के रंग से
+function who(person){
+  const e=enemies();
+  if(e.length===1) return e[0];
+  const [x,y,w,h]=person.bbox;
+  cx.drawImage(video,x+w*.2,y+h*.18,w*.6,h*.45,0,0,32,32);
+  const d=cx.getImageData(0,0,32,32).data, c=P.map(()=>0);
   for(let i=0;i<d.length;i+=4){ const k=hueIndex(d[i],d[i+1],d[i+2]); if(k>=0) c[k]++; }
-  const best=c.indexOf(Math.max(...c));
-  return c[best]>576*.3 ? best : -1;
+  let best=-1, n=1024*.07;
+  e.forEach(i=>{ if(c[i]>n){ n=c[i]; best=i; } });
+  return best;
 }
 
 const show = id => ['menu','room','end'].forEach(x=>$(x).classList.toggle('hide',x!==id));
-const playUI = v => ['hud','cross','fire'].forEach(id=>$(id).classList.toggle('hide',!v));
+const playUI = v => { $('play').classList.toggle('hide',!v); if(!v) setScope(false); };
 const dot = i => '<span class="dot" style="background:'+P[i][1]+'"></span>';
 const name = i => P[i][0]+(i===me?' (आप)':'');
 
+function gear(){
+  const G=GUNS[gun];
+  $('gun').innerHTML=G.art;
+  $('ammo').textContent=G.n+'  '+(reloading?'...':ammo+'/'+G.mag);
+  $('nade').textContent='💣 '+nades; $('mine').textContent=Date.now()<mineUntil?'⏳':'🧨 '+mines; $('med').textContent='➕ '+meds;
+}
+function setGun(i){ gun=+i; ammo=GUNS[gun].mag; reloading=false; $('gunSel').value=$('gunSel2').value=gun; setScope(false); gear(); }
+function setScope(v){
+  scoped=v; $('scope').classList.toggle('hide',!v); $('gun').classList.toggle('hide',v);
+  video.style.transform=v?'scale('+GUNS[gun].zoom+')':'none';
+}
+function reload(){
+  if(reloading || ammo===GUNS[gun].mag) return;
+  reloading=true; gear(); msg('Reload...');
+  const g=gun; setTimeout(()=>{ if(g===gun){ ammo=GUNS[g].mag; reloading=false; gear(); } },1500);
+}
+
 function render(old){
   const mine=S.p[me];
-  if(old && mine && old.p[me] && mine.hp<old.p[me].hp){
-    beep(200,.3); navigator.vibrate && navigator.vibrate(200);
-    $('flash').style.opacity=.5; setTimeout(()=>$('flash').style.opacity=0,200);
-  }
-  $('hud').innerHTML=S.p.map((q,i)=>q?dot(i)+name(i)+' '+(q.hp||'💀')+'<div class="bar"><i style="width:'+q.hp+'%;background:'+P[i][1]+'"></i></div>':'').join('');
+  if(S.phase==='play' && old.phase!=='play'){ nades=2; mines=1; meds=1; mineUntil=0; setGun(gun); msg('FIGHT! ⚔️'); beep(1200,.6); }
+  else if(mine && old.p[me] && mine.hp<old.p[me].hp){ beep(200,.3); buzz(200); blink('flash',.5); }
+  $('hud').innerHTML=S.p.map((q,i)=>q?dot(i)+name(i)+' '+(q.hp||'💀')+' · '+(q.k||0)+' kill<div class="bar"><i style="width:'+q.hp+'%;background:'+P[i][1]+'"></i></div>':'').join('');
+  $('feed').innerHTML=S.feed.join('<br>');
   if(S.phase==='lobby'){
     const n=S.p.filter(Boolean).length;
     $('roomCode').textContent='Room code: '+roomCode;
-    $('lobby').innerHTML=P.slice(0,S.size).map((c,i)=>'<div>'+dot(i)+(S.p[i]?name(i)+' ✅':c[0]+': इंतज़ार...')+'</div>').join('');
-    $('wear').textContent='अपनी छाती पर '+P[me][0]+' कागज़ या कपड़ा लगाओ';
+    $('lobby').innerHTML=P.slice(0,S.size).map((c,i)=>'<div>'+dot(i)+(S.p[i]?name(i)+' ✅':c[0]+'...')+'</div>').join('');
+    $('wear').textContent='छाती पर बड़ा '+P[me][0]+' कागज़ या कपड़ा लगाओ';
     $('startBtn').classList.toggle('hide',!host); $('startBtn').disabled=n<2;
     $('startBtn').textContent='Game शुरू करो ('+n+'/'+S.size+')';
     show('room'); playUI(false);
@@ -176,7 +215,7 @@ function render(old){
   } else {
     const winner=S.p.findIndex(q=>q&&q.hp>0), over=S.phase==='over';
     $('endTitle').textContent = over&&winner===me ? '🏆 आप Winner!' : mine.hp===0 ? '💀 आप मारे गए' : 'Game खत्म';
-    $('endText').textContent = !over ? 'बाकी खिलाड़ी अभी खेल रहे हैं' : solo ? 'Practice पूरी!' : winner>=0 ? 'Winner: '+P[winner][0] : '';
+    $('endText').textContent = (!over ? 'बाकी खिलाड़ी अभी खेल रहे हैं' : solo ? 'Practice पूरी!' : winner>=0 ? 'Winner: '+P[winner][0] : '')+' · आपके kills: '+(mine.k||0);
     $('again').classList.toggle('hide', !(over&&host));
     show('end'); playUI(false);
   }
@@ -190,38 +229,74 @@ function update(change){
   conns.forEach((c,i)=>{ if(c&&c.open) c.send({t:'state',s:S,you:i}); });
   render(old);
 }
-const hit = (from,to) => update(()=>{
+const hit = (from,to,dmg) => update(()=>{
   const a=S.p[from], b=S.p[to];
-  if(S.phase==='play' && from!==to && a&&a.hp>0 && b&&b.hp>0) b.hp=Math.max(0,b.hp-10);
+  if(S.phase!=='play' || from===to || !a || !b || a.hp<=0 || b.hp<=0) return;
+  b.hp=Math.max(0,b.hp-Math.min(60,dmg));
+  if(!b.hp){ a.k=(a.k||0)+1; S.feed=[P[from][0]+' ➜ '+P[to][0]+' 💀',...S.feed].slice(0,4); }
 });
+const heal = i => update(()=>{ const q=S.p[i]; if(S.phase==='play'&&q&&q.hp>0) q.hp=Math.min(100,q.hp+40); });
 const newGame = () => update(()=>{
-  S.p=S.p.map((q,i)=> q && (i===0||solo||conns[i]) ? {hp:100} : null);
-  S.phase='play';
+  S.p=S.p.map((q,i)=> q && (i===0||solo||conns[i]) ? {hp:100,k:0} : null);
+  S.feed=[]; S.phase='play';
 });
-
-$('fire').onclick = () => {
-  if(S.phase!=='play' || !S.p[me] || !S.p[me].hp || Date.now()-lastShot<700) return;
-  lastShot=Date.now();
-  beep(900,.15);
-  let target=-1;
-  if(aimed()) target = solo ? 1 : aimColor();
-  if(target===me || !S.p[target] || !S.p[target].hp){ msg('Miss'); return; }
-  msg('💥 '+P[target][0]+' को Hit!');
-  navigator.vibrate && navigator.vibrate(40);
-  if(host) hit(me,target); else if(conn&&conn.open) conn.send({t:'hit',target});
+const alive = () => S.phase==='play' && S.p[me] && S.p[me].hp>0;
+function damage(target,dmg){
+  if(host) hit(me,target,dmg); else if(conn&&conn.open) conn.send({t:'hit',target,dmg});
+}
+function explode(list,dmg,label){
+  blink('boom',1); beep(150,1); buzz(400);
+  if(!alive()) return;
+  const t=[...new Set(list.map(who).filter(i=>i>=0))];
+  msg(t.length?'💥 '+label+': '+t.map(i=>P[i][0]).join(', '):label+' से कोई नहीं लगा');
+  t.forEach(i=>damage(i,dmg)); gear();
+}
+function shoot(){
+  const G=GUNS[gun];
+  if(!alive() || reloading || Date.now()-lastShot<G.gap) return;
+  if(!ammo) return reload();
+  lastShot=Date.now(); ammo--; gear();
+  beep(G.snd,.15);
+  $('gun').classList.remove('kick'); void $('gun').offsetWidth; $('gun').classList.add('kick');
+  const person=aimedPerson();
+  if(!person) return msg('Miss');
+  const target=who(person);
+  if(target<0) return msg('रंग नहीं पहचाना, छाती के रंग पर निशाना लगाओ');
+  msg('💥 '+P[target][0]+' −'+G.dmg); buzz(40);
+  $('cross').classList.add('mark'); setTimeout(()=>$('cross').classList.remove('mark'),200);
+  damage(target,G.dmg);
+}
+const stopFire = () => { clearInterval(holding); holding=null; };
+$('fire').onpointerdown = () => { stopFire(); shoot(); if(GUNS[gun].auto) holding=setInterval(shoot,GUNS[gun].gap+10); };
+$('fire').onpointerup = $('fire').onpointercancel = $('fire').onpointerleave = stopFire;
+$('scopeB').onclick = () => setScope(!scoped);
+$('reload').onclick = reload;
+$('nade').onclick = () => {
+  if(!alive() || !nades) return;
+  nades--; gear(); msg('💣 Grenade! निशाना दुश्मन पर रखो...'); beep(500,.2);
+  setTimeout(()=>explode(people,40,'Grenade'),2000);
+};
+$('mine').onclick = () => {
+  if(!alive() || !mines) return;
+  mines--; mineUntil=Date.now()+30000; gear(); msg('🧨 Mine लगा: कैमरा रास्ते पर रखो (30 sec)');
+  setTimeout(gear,30100);
+};
+$('med').onclick = () => {
+  if(!alive() || !meds || S.p[me].hp>=100) return;
+  meds--; gear(); msg('➕ Health +40');
+  if(host) heal(me); else if(conn&&conn.open) conn.send({t:'heal'});
 };
 
 function accept(c){
   c.on('open',()=>{
-    const i=[1,2,3,4,5].slice(0,size-1).find(k=>!conns[k]);
-    if(S.phase!=='lobby' || !i){ c.send({t:'full'}); setTimeout(()=>c.close(),500); return; }
+    let i=1; while(i<size && conns[i]) i++;
+    if(S.phase!=='lobby' || i>=size){ c.send({t:'full'}); setTimeout(()=>c.close(),500); return; }
     conns[i]=c;
-    c.on('data',d=>{ if(d.t==='hit') hit(i,d.target); });
+    c.on('data',d=>{ if(d.t==='hit') hit(i,d.target,d.dmg); else if(d.t==='heal') heal(i); });
     c.on('close',()=>{ conns[i]=null; update(()=>{ if(S.phase==='lobby') S.p[i]=null; else if(S.p[i]) S.p[i].hp=0; }); });
-    update(()=>S.p[i]={hp:100});
+    update(()=>S.p[i]={hp:100,k:0});
   });
 }
-
 function join(c){
   conn=c;
   c.on('data',d=>{
@@ -233,17 +308,14 @@ function join(c){
 
 const lock = v => ['create','join','solo','size'].forEach(id=>$(id).disabled=v);
 function fail(e){ lock(false); status('दिक्कत: '+(e.type||e.message||e)); }
-
 function makeRoom(){
   roomCode=String(Math.floor(1000+Math.random()*9000));
-  peer=new Peer('lightwar4-'+roomCode);
-  peer.on('open',()=>{ host=true; me=0; S.phase='lobby'; size=Number($('size').value); update(()=>{ S.size=size; S.p=Array.from({length:size},(_,i)=>i?null:{hp:100}); }); });
+  peer=new Peer('lightwar5-'+roomCode);
+  peer.on('open',()=>{ host=true; me=0; S.phase='lobby'; size=+$('size').value; update(()=>{ S.size=size; S.p=Array.from({length:size},(_,i)=>i?null:{hp:100,k:0}); }); });
   peer.on('connection',accept);
   peer.on('error',e=>{ if(e.type==='unavailable-id'){ peer.destroy(); makeRoom(); } else if(!host) fail(e); });
 }
-
 $('create').onclick = async()=>{ lock(true); try{ await setup(); makeRoom(); }catch(e){ fail(e); } };
-
 $('join').onclick = async()=>{
   const code=$('code').value.trim();
   if(!/^\d{4}$/.test(code)) return status('4 अंक का code डालो');
@@ -253,15 +325,16 @@ $('join').onclick = async()=>{
     if(peer) peer.destroy();
     roomCode=code; host=false;
     peer=new Peer();
-    peer.on('open',()=>join(peer.connect('lightwar4-'+code,{reliable:true})));
+    peer.on('open',()=>join(peer.connect('lightwar5-'+code,{reliable:true})));
     peer.on('error',fail);
   }catch(e){ fail(e); }
 };
-
 $('solo').onclick = async()=>{ lock(true); try{ await setup(); solo=true; host=true; me=0; S.p=[{hp:100},{hp:100}]; newGame(); }catch(e){ fail(e); } };
 $('startBtn').onclick = newGame;
 $('again').onclick = newGame;
-if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+$('gunSel').innerHTML=$('gunSel2').innerHTML=GUNS.map((g,i)=>'<option value="'+i+'">🔫 '+g.n+' ('+g.dmg+')</option>').join('');
+$('gunSel').onchange=$('gunSel2').onchange=e=>setGun(e.target.value);
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
 </html>
