@@ -13,7 +13,7 @@ body{background:#0b0f14;color:#fff;font-family:system-ui,sans-serif;overflow:hid
 video{position:fixed;inset:0;width:100%;height:100%;object-fit:cover}
 .screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:#0b0f14ee;z-index:3}
 .hide{display:none!important}
-button,input{font-size:20px;padding:14px;border-radius:12px;border:0;width:100%;max-width:280px;text-align:center}
+button,input,select{font-size:20px;padding:14px;border-radius:12px;border:0;width:100%;max-width:280px;text-align:center}
 button{background:#e53935;color:#fff;font-weight:700}
 button:disabled{opacity:.4}
 #cross{position:fixed;left:50%;top:50%;width:56px;height:56px;margin:-28px;border:3px solid #fff;border-radius:50%;z-index:1}
@@ -40,6 +40,11 @@ button:disabled{opacity:.4}
 <div class="screen" id="menu">
   <img src="icon-192.png" width="96" height="96" alt="">
   <h1>Light War</h1>
+  <select id="size">
+    <option value="2">2 लोग</option>
+    <option value="4" selected>4 लोग</option>
+    <option value="6">6 लोग</option>
+  </select>
   <button id="create">Room बनाओ</button>
   <input id="code" inputmode="numeric" maxlength="4" placeholder="4 अंक का code">
   <button id="join">Join करो</button>
@@ -66,10 +71,11 @@ button:disabled{opacity:.4}
 <script>
 const $ = id => document.getElementById(id);
 const video = $('cam');
-const P=[['लाल','#e53935'],['नीला','#1e88e5'],['हरा','#43a047'],['पीला','#fdd835']];
+const P=[['लाल','#e53935'],['नीला','#1e88e5'],['हरा','#43a047'],['पीला','#fdd835'],['गुलाबी','#ec407a'],['फ़िरोज़ी','#00bcd4']];
+let size=4;
 let model, peer, conn, audio, solo=false, host=false, meReady=false, me=0, roomCode='';
-let S={phase:'menu', p:[null,null,null,null]};   // p[i] = {hp} या null
-let conns=[null,null,null,null], people=[], lastShot=0;
+let S={phase:'menu', p:[], size:4};   // p[i] = {hp} या null
+let conns=[], people=[], lastShot=0;
 const status = t => $('status').textContent = t;
 const msg = t => $('msg').textContent = t;
 
@@ -128,16 +134,18 @@ function hueIndex(r,g,b){
   if(max<60 || d/max<.45) return -1;
   let h = max===r ? ((g-b)/d+6)%6 : max===g ? (b-r)/d+2 : (r-g)/d+4;
   h*=60;
-  if(h<12||h>=340) return 0;
-  if(h>=195&&h<260) return 1;
-  if(h>=80&&h<175) return 2;
+  if(h<12||h>=345) return 0;
+  if(h>=290) return 4;
+  if(h>=208&&h<265) return 1;
+  if(h>=175&&h<205) return 5;
+  if(h>=80&&h<160) return 2;
   if(h>=40&&h<70) return 3;
   return -1;
 }
 function aimColor(){
   const vw=video.videoWidth, vh=video.videoHeight, n=Math.min(vw,vh)*.07;
   cx.drawImage(video,vw/2-n/2,vh/2-n/2,n,n,0,0,24,24);
-  const d=cx.getImageData(0,0,24,24).data, c=[0,0,0,0];
+  const d=cx.getImageData(0,0,24,24).data, c=[0,0,0,0,0,0];
   for(let i=0;i<d.length;i+=4){ const k=hueIndex(d[i],d[i+1],d[i+2]); if(k>=0) c[k]++; }
   const best=c.indexOf(Math.max(...c));
   return c[best]>576*.3 ? best : -1;
@@ -158,10 +166,10 @@ function render(old){
   if(S.phase==='lobby'){
     const n=S.p.filter(Boolean).length;
     $('roomCode').textContent='Room code: '+roomCode;
-    $('lobby').innerHTML=P.map((c,i)=>'<div>'+dot(i)+(S.p[i]?name(i)+' ✅':c[0]+': इंतज़ार...')+'</div>').join('');
+    $('lobby').innerHTML=P.slice(0,S.size).map((c,i)=>'<div>'+dot(i)+(S.p[i]?name(i)+' ✅':c[0]+': इंतज़ार...')+'</div>').join('');
     $('wear').textContent='अपनी छाती पर '+P[me][0]+' कागज़ या कपड़ा लगाओ';
     $('startBtn').classList.toggle('hide',!host); $('startBtn').disabled=n<2;
-    $('startBtn').textContent='Game शुरू करो ('+n+'/4)';
+    $('startBtn').textContent='Game शुरू करो ('+n+'/'+S.size+')';
     show('room'); playUI(false);
   } else if(S.phase==='play' && mine.hp>0){
     show(null); playUI(true);
@@ -205,7 +213,7 @@ $('fire').onclick = () => {
 
 function accept(c){
   c.on('open',()=>{
-    const i=[1,2,3].find(k=>!conns[k]);
+    const i=[1,2,3,4,5].slice(0,size-1).find(k=>!conns[k]);
     if(S.phase!=='lobby' || !i){ c.send({t:'full'}); setTimeout(()=>c.close(),500); return; }
     conns[i]=c;
     c.on('data',d=>{ if(d.t==='hit') hit(i,d.target); });
@@ -223,13 +231,13 @@ function join(c){
   c.on('close',()=>{ S.phase='menu'; playUI(false); show('menu'); lock(false); status('Host से connection टूट गया। दोबारा join करो।'); });
 }
 
-const lock = v => ['create','join','solo'].forEach(id=>$(id).disabled=v);
+const lock = v => ['create','join','solo','size'].forEach(id=>$(id).disabled=v);
 function fail(e){ lock(false); status('दिक्कत: '+(e.type||e.message||e)); }
 
 function makeRoom(){
   roomCode=String(Math.floor(1000+Math.random()*9000));
   peer=new Peer('lightwar4-'+roomCode);
-  peer.on('open',()=>{ host=true; me=0; S.phase='lobby'; update(()=>S.p=[{hp:100},null,null,null]); });
+  peer.on('open',()=>{ host=true; me=0; S.phase='lobby'; size=Number($('size').value); update(()=>{ S.size=size; S.p=Array.from({length:size},(_,i)=>i?null:{hp:100}); }); });
   peer.on('connection',accept);
   peer.on('error',e=>{ if(e.type==='unavailable-id'){ peer.destroy(); makeRoom(); } else if(!host) fail(e); });
 }
@@ -250,7 +258,7 @@ $('join').onclick = async()=>{
   }catch(e){ fail(e); }
 };
 
-$('solo').onclick = async()=>{ lock(true); try{ await setup(); solo=true; host=true; me=0; S.p=[{hp:100},{hp:100},null,null]; newGame(); }catch(e){ fail(e); } };
+$('solo').onclick = async()=>{ lock(true); try{ await setup(); solo=true; host=true; me=0; S.p=[{hp:100},{hp:100}]; newGame(); }catch(e){ fail(e); } };
 $('startBtn').onclick = newGame;
 $('again').onclick = newGame;
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
