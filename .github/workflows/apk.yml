@@ -1,0 +1,91 @@
+name: Build APK
+on: [push, workflow_dispatch]
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - uses: gradle/actions/setup-gradle@v4
+        with: {gradle-version: '8.9'}
+      - name: Make app
+        run: |
+          M=app/app/src/main
+          mkdir -p $M/java/com/lightwar $M/assets $M/res/drawable
+          sed 's/<img src="icon-192.png"[^>]*>//' index.html > $M/assets/index.html
+          cat > app/settings.gradle <<'X'
+          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+          dependencyResolutionManagement { repositories { google(); mavenCentral() } }
+          include ':app'
+          X
+          cat > app/app/build.gradle <<'X'
+          plugins { id 'com.android.application' version '8.7.3' }
+          android {
+            namespace 'com.lightwar'
+            compileSdk 35
+            defaultConfig { applicationId 'com.lightwar'; minSdk 24; targetSdk 34; versionCode 1; versionName '1.0' }
+          }
+          X
+          cat > $M/AndroidManifest.xml <<'X'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+            <uses-permission android:name="android.permission.CAMERA"/>
+            <uses-permission android:name="android.permission.INTERNET"/>
+            <uses-permission android:name="android.permission.VIBRATE"/>
+            <application android:label="Light War" android:icon="@drawable/icon" android:theme="@android:style/Theme.Black.NoTitleBar">
+              <activity android:name=".MainActivity" android:exported="true" android:screenOrientation="portrait" android:configChanges="orientation|screenSize|keyboardHidden">
+                <intent-filter>
+                  <action android:name="android.intent.action.MAIN"/>
+                  <category android:name="android.intent.category.LAUNCHER"/>
+                </intent-filter>
+              </activity>
+            </application>
+          </manifest>
+          X
+          cat > $M/res/drawable/icon.xml <<'X'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+            <path android:fillColor="#3b0d14" android:pathData="M0,0h108v108h-108z"/>
+            <path android:strokeColor="#ffffff" android:strokeWidth="5" android:pathData="M54,24a30,30 0,1 1,-0.1 0z M54,12v18 M54,78v18 M12,54h18 M78,54h18"/>
+            <path android:fillColor="#ffd600" android:pathData="M59,25L42,57h11l-5,26l20,-35h-12l8,-23z"/>
+          </vector>
+          X
+          cat > $M/java/com/lightwar/MainActivity.java <<'X'
+          package com.lightwar;
+          import android.app.Activity;
+          import android.os.Bundle;
+          import android.webkit.*;
+          import java.util.Scanner;
+          public class MainActivity extends Activity {
+            private WebView web;
+            @Override protected void onCreate(Bundle b) {
+              super.onCreate(b);
+              getWindow().addFlags(128);
+              if (checkSelfPermission("android.permission.CAMERA") != 0) requestPermissions(new String[]{"android.permission.CAMERA"}, 1);
+              else load();
+            }
+            @Override public void onRequestPermissionsResult(int c, String[] p, int[] r) { load(); }
+            private void load() {
+              web = new WebView(this);
+              web.getSettings().setJavaScriptEnabled(true);
+              web.getSettings().setDomStorageEnabled(true);
+              web.getSettings().setMediaPlaybackRequiresUserGesture(false);
+              web.setWebChromeClient(new WebChromeClient() {
+                @Override public void onPermissionRequest(PermissionRequest q) { q.grant(q.getResources()); }
+              });
+              setContentView(web);
+              try {
+                String html = new Scanner(getAssets().open("index.html"), "UTF-8").useDelimiter("\\A").next();
+                web.loadDataWithBaseURL("https://lightwar.local/", html, "text/html", "UTF-8", null);
+              } catch (Exception e) { throw new RuntimeException(e); }
+            }
+          }
+          X
+      - run: cd app && gradle assembleDebug
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/app/build/outputs/apk/debug/app-debug.apk LightWar.apk
+          gh release create v${{ github.run_number }} LightWar.apk --title "Light War ${{ github.run_number }}" --latest
