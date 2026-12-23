@@ -62,9 +62,9 @@ h1{font-size:34px;letter-spacing:6px;color:#ffd600;text-shadow:0 3px 0 #c62828}
 #flash{background:red}#boom{background:radial-gradient(#fff,#ff9100 30%,#d50000 60%,transparent 75%)}
 #msg{top:24%;width:100%;text-align:center;text-shadow:0 0 5px #000;font-size:18px;font-weight:700;pointer-events:none}
 #lobby{display:grid;grid-template-columns:1fr 1fr;gap:4px 20px;text-align:left}
-#splash{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle,#b71c1c,#0b0f14 70%);animation:gone .3s 1s forwards;pointer-events:none}
+#splash{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle,#b71c1c,#0b0f14 70%);animation:gone .2s .6s forwards;pointer-events:none}
 #splash b{font-size:48px;letter-spacing:8px;color:#ffd600;text-shadow:0 4px 0 #c62828;animation:pop .9s ease-out}
-#splash s{width:60vw;height:8px;margin-top:20px;border-radius:4px;background:#ffd600;transform-origin:left;animation:load 1s linear}
+#splash s{width:60vw;height:8px;margin-top:20px;border-radius:4px;background:#ffd600;transform-origin:left;animation:load .6s linear}
 #splash i{position:absolute;width:80vh;height:80vh;border:3px dashed #fff5;border-radius:50%;animation:spin 3s linear infinite}
 @keyframes gone{to{opacity:0;visibility:hidden}}
 @keyframes load{from{transform:scaleX(0)}}
@@ -132,6 +132,9 @@ h1{animation:glow 1.5s ease-in-out infinite alternate}
 @keyframes shot{from{transform:translate(90px,110px) rotate(-40deg)}to{transform:translate(0,0) rotate(-40deg) scale(.4)}}
 .bomb{position:absolute;left:50%;top:50%;font-size:40px;pointer-events:none;animation:throw 2s forwards}
 @keyframes throw{0%{transform:translate(120px,150px) scale(2)}60%{transform:translate(0,-90px) rotate(500deg)}100%{transform:translate(-20px,-20px) rotate(900deg) scale(.7)}}
+#sizes{display:grid!important;grid-template-columns:repeat(8,1fr);gap:5px;width:100%;max-width:480px;flex:none}
+#sizes button{padding:8px;background:#263238;border:0}
+#modes .cards svg{height:58px}
 </style>
 </head>
 <body>
@@ -157,16 +160,16 @@ h1{animation:glow 1.5s ease-in-out infinite alternate}
   <svg id="show" viewBox="0 0 200 100"></svg>
   <button class="big" data-go="modes">▶ PLAY</button>
   <div class="row"><button data-go="joinP" style="background:#1565c0">🔗 Join</button><button data-go="prac" style="background:#37474f">🎯 Practice</button></div>
-  <small id="ver">Version 9</small>
+  <small id="ver">Version 10</small>
   <p id="status"></p>
 </div>
 <div class="screen page hide" id="modes">
   <button class="back" data-go="menu">⬅ Back</button>
   <h2>कैसे खेलना है?</h2>
-  <input type="hidden" id="size" value="4">
+  
   <div class="cards"><button data-mode="solo"></button><button data-mode="duo"></button><button data-mode="squad"></button></div>
-  <small>Solo में कितने लोग:</small>
-  <div class="row" id="sizes"><button data-n="2">2</button><button data-n="4" class="sel">4</button><button data-n="6">6</button><button data-n="7">7</button></div>
+  <div class="row" style="align-items:center"><small>Solo में कितने लोग (2-8):</small><input id="size" readonly inputmode="none" value="4" style="max-width:90px;padding:6px;font-weight:700"></div>
+  <div id="sizes"><button>2</button><button>3</button><button>4</button><button>5</button><button>6</button><button>7</button><button>8</button><button>⌫</button></div>
 </div>
 <div class="screen page hide" id="joinP">
   <button class="back" data-go="menu">⬅ Back</button>
@@ -192,9 +195,6 @@ h1{animation:glow 1.5s ease-in-out infinite alternate}
   <button id="again">दोबारा खेलो</button>
   <button id="home" style="background:#37474f">🏠 Home</button>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const video = $('cam');
@@ -224,6 +224,40 @@ let conns=[], people=[], lastShot=0, gun=1, ammo=60, reserve=240, practice='', r
 
 const status = t => { $('status').textContent=t; const a=document.querySelector('.screen:not(.hide)'); if(a) a.appendChild($('status')); };
 let msgT; const msg = t => { $('msg').textContent=t; clearTimeout(msgT); msgT=setTimeout(()=>$('msg').textContent='',1500); };
+const SND=[
+ ['bandpass',1800,.09,.5,'square',420,90,.08,1],   // Pistol
+ ['lowpass',1400,.13,.8,'sawtooth',160,45,.12,1],  // AK-47
+ ['highpass',1500,.08,.5,'square',300,100,.06,1],  // M4
+ ['highpass',3200,.045,.45,'triangle',700,300,.04,1], // SMG
+ ['lowpass',650,.18,.9,'sawtooth',100,35,.16,1],   // LMG
+ ['bandpass',4200,.035,.55,'square',1200,500,.03,1], // Vector
+ ['bandpass',900,.05,.55,'square',85,75,.07,2],    // Minigun
+ ['lowpass',2500,.22,.8,'triangle',260,50,.25,1],  // Revolver
+ ['lowpass',900,.45,1,'sawtooth',90,30,.3,1],      // Shotgun
+ ['highpass',600,.6,.8,'sine',1500,60,.55,1],      // Sniper
+ ['lowpass',450,.9,1,'sawtooth',60,400,.5,1]       // Rocket
+];
+let noiseBuf=null, out=null;
+function gunSound(i){
+  if(!audio) return;
+  if(!noiseBuf){
+    noiseBuf=audio.createBuffer(1,audio.sampleRate,audio.sampleRate);
+    const d=noiseBuf.getChannelData(0); for(let k=0;k<d.length;k++) d[k]=Math.random()*2-1;
+    out=audio.createDynamicsCompressor(); out.connect(audio.destination);
+  }
+  const [ft,ff,nd,nv,wave,f1,f2,td,rep]=SND[i];
+  for(let r=0;r<rep;r++){
+    const t=audio.currentTime+r*.035;
+    const n=audio.createBufferSource(), f=audio.createBiquadFilter(), g=audio.createGain();
+    n.buffer=noiseBuf; f.type=ft; f.frequency.value=ff;
+    g.gain.setValueAtTime(nv,t); g.gain.exponentialRampToValueAtTime(.001,t+nd);
+    n.connect(f).connect(g).connect(out); n.start(t,Math.random()*.05); n.stop(t+nd);
+    const o=audio.createOscillator(), h=audio.createGain();
+    o.type=wave; o.frequency.setValueAtTime(f1,t); o.frequency.exponentialRampToValueAtTime(f2,t+td);
+    h.gain.setValueAtTime(.25,t); h.gain.exponentialRampToValueAtTime(.001,t+td);
+    o.connect(h).connect(out); o.start(t); o.stop(t+td);
+  }
+}
 function beep(freq,dur){
   if(!audio) return;
   const o=audio.createOscillator(), g=audio.createGain(), t=audio.currentTime;
@@ -233,7 +267,9 @@ function beep(freq,dur){
   o.connect(g).connect(audio.destination); o.start(); o.stop(t+dur);
 }
 const buzz = v => navigator.vibrate && navigator.vibrate(v);
+let lastPop=0;
 function pop(text,mine){
+  if(!mine && text.includes('DAMAGE')){ if(Date.now()-lastPop<150) return; lastPop=Date.now(); }
   const d=document.createElement('div'); d.className='dmg'+(mine?' me':''); d.textContent=text;
   $('play').appendChild(d); setTimeout(()=>d.remove(),1000);
 }
@@ -241,7 +277,7 @@ function blink(id,o){ $(id).style.opacity=o; setTimeout(()=>$(id).style.opacity=
 
 async function setup(){
   if(meReady) return;
-  if(!window.cocoSsd || !window.Peer) throw new Error('internet check करो और app दोबारा खोलो');
+  await loadLibs();
   audio = audio || new (window.AudioContext||window.webkitAudioContext)();
   audio.resume();
   status('कैमरा चालू हो रहा है...');
@@ -252,9 +288,15 @@ async function setup(){
   try { navigator.wakeLock.request('screen').catch(()=>{}); } catch(e){}
   loadModel().then(m=>{ model=m; detect(); }).catch(()=>status('AI load नहीं हुआ, app दोबारा खोलो'));
 }
-let loading;
+let loading, libsP;
+function loadLibs(){
+  if(!libsP) libsP=(async()=>{ for(const src of ['https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js', 'https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js', 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js']) await new Promise((ok,no)=>{
+    const e=document.createElement('script'); e.src=src; e.onload=ok; e.onerror=()=>{ e.remove(); no(new Error('internet check करो')); }; document.head.appendChild(e); });
+  })().catch(e=>{ libsP=null; throw e; });
+  return libsP;
+}
 function loadModel(){
-  if(!loading) loading=cocoSsd.load({base:'lite_mobilenet_v2'}).then(async m=>{
+  if(!loading) loading=loadLibs().then(()=>cocoSsd.load({base:'lite_mobilenet_v2'})).then(async m=>{
     const c=document.createElement('canvas'); c.width=384; c.height=216; await m.detect(c); return m;
   }).catch(e=>{ loading=null; throw e; });
   return loading;
@@ -265,7 +307,7 @@ const frame=document.createElement('canvas'), fx=frame.getContext('2d',{willRead
 const turned = () => window.innerHeight>window.innerWidth && S.phase==='play';
 function grab(){
   const vw=video.videoWidth, vh=video.videoHeight; if(!vw) return false;
-  const k=288/Math.max(vw,vh), w=Math.round(vw*k), h=Math.round(vh*k), r=turned();
+  const k=256/Math.max(vw,vh), w=Math.round(vw*k), h=Math.round(vh*k), r=turned();
   frame.width=r?h:w; frame.height=r?w:h;
   if(r){ fx.translate(0,w); fx.rotate(-Math.PI/2); }
   fx.drawImage(video,0,0,w,h);
@@ -284,7 +326,7 @@ async function detect(){
   $('cross').classList.toggle('on', on);
   if(!solo && on && Date.now()<mineUntil){ mineUntil=0; explode([aimedPerson()],50,'Mine'); }
   tags();
-  setTimeout(detect,300);
+  setTimeout(detect,Date.now()-lastShot<1000?300:550);
 }
 // दिखने वाले दुश्मन के ऊपर उसकी HP
 function tags(){
@@ -336,11 +378,14 @@ const playUI = v => { $('play').classList.toggle('hide',!v); if(!v) setScope(fal
 const dot = i => '<span class="dot" style="background:'+P[i][1]+'"></span>';
 const name = i => P[i][0]+(i===me?' (आप)':'');
 
+let drawn=-1;
 function gear(){
   const G=GUNS[gun];
   const tip=G.tip;
+  if(drawn!==gun){ drawn=gun;
   $('gun').innerHTML=G.art+'<g fill="#c68642" stroke="#000" stroke-width="2"><path d="M140 52q18-8 26 8l34 40h-34l-28-32q-6-10 2-16z"/></g>'+'<path id="flame" fill="#ff9100" stroke="#ffea00" stroke-width="4" d="M'+tip+' 34l-14-18 2 13-30-6 20 12-24 9 28 0-6 16 14-14z"/>';
   $('gunB').innerHTML='<svg viewBox="0 0 200 100" width="72" height="30" style="pointer-events:none">'+G.art+'</svg><br>बदलो';
+  }
   $('ammo').textContent=G.n+'  '+(reloading?'...':ammo+' | 🎒'+reserve);
   $('nade').textContent='💣 '+nades; $('mine').textContent=Date.now()<mineUntil?'⏳':'🧨 '+mines; $('med').textContent='➕ '+meds;
 }
@@ -446,21 +491,25 @@ function shoot(){
   if(!alive() || Date.now()<readyAt || reloading || Date.now()-lastShot<G.gap-5) return;
   if(!ammo) return reload();
   lastShot=Date.now(); ammo--; gear();
+  if(!ammo) setTimeout(reload,150);
   const fxNow=lastShot-lastFx>80;
   if(fxNow){
-    lastFx=lastShot; beep(G.snd,.1);
+    lastFx=lastShot; gunSound(gun);
     $('gun').classList.remove('kick'); void $('gun').getBoundingClientRect(); $('gun').classList.add('kick');
     addFx('tracer2','',140);
     const f=document.getElementById('flame'); if(f){ f.style.opacity=1; setTimeout(()=>f.style.opacity=0,50); }
   }
   if(practice==='drone'){ const d=droneAt(); if(d) hurtDrone(d,G.dmg); else if(fxNow) msg('Miss'); return; }
+  if(!model){ if(fxNow) msg('AI तैयार हो रहा है...'); return; }
   const person=aimedPerson();
   if(!person){ if(fxNow) msg('Miss'); return; }
   const target=who(person);
   if(target<0){ if(fxNow) msg('रंग नहीं पहचाना, छाती के रंग पर निशाना लगाओ'); return; }
-  pending[target]=(pending[target]||0)+G.dmg;
+  const head=frame.height/2 < person.bbox[1]+person.bbox[3]*.22, dmg=head?G.dmg*2:G.dmg;
+  pending[target]=(pending[target]||0)+dmg;
+  if(head && fxNow){ msg('🎯 HEADSHOT!'); beep(1800,.12); }
   if(fxNow){
-    pop('−'+G.dmg+' DAMAGE'); buzz(20);
+    pop('−'+dmg+' DAMAGE'); buzz(20);
     $('cross').classList.add('mark'); setTimeout(()=>$('cross').classList.remove('mark'),120);
   }
 }
@@ -542,7 +591,9 @@ function motion(){
 const wrap=v=>v>170?v-240:v<-70?v+240:v;
 setInterval(()=>{
   if(S.phase!=='play' || !alive()){ prev=null; clearDrones(); $('item').classList.add('hide'); return; }
-  const [dx,dy]=motion();
+  const need=practice==='drone'||!!drop;
+  if(!need) prev=null;
+  const [dx,dy]=need?motion():[0,0];
   if(practice==='drone'){
     while(drones.length<3) spawnDrone();
     for(const d of drones){
@@ -644,7 +695,8 @@ function makeRoom(){
   peer.on('error',e=>{ if(e.type==='unavailable-id'){ peer.destroy(); makeRoom(); } else if(!host) fail(e); });
 }
 let mode='solo', busy=false;
-async function createRoom(m){ if(busy) return; busy=true; mode=m; status('Room बन रहा है...'); try{ await setup(); makeRoom(); }catch(e){ busy=false; fail(e); } }
+async function createRoom(m){ if(busy) return;
+  if(m==='solo' && !(+$('size').value>=2 && +$('size').value<=8)) return status('2 से 8 के बीच संख्या डालो'); busy=true; mode=m; status('Room बन रहा है...'); try{ await setup(); makeRoom(); }catch(e){ busy=false; fail(e); } }
 $('join').onclick = async()=>{
   const code=$('code').value.trim();
   if(!/^\d{4}[12]?$/.test(code)) return status('Code पूरा डालो');
@@ -678,7 +730,7 @@ deco('fx',16,(d,i)=>{ d.style.left=(i*6+3)+'%'; d.style.animationDelay=(i%7)*.6+
 deco('tracer',5,(d,i)=>{ d.style.top=(10+i*20)+'%'; d.style.animationDelay=i*.7+'s'; });
 deco('conf',24,(d,i)=>{ d.style.left=(i*4+2)+'%'; d.style.background=P[i%7][1]; d.style.animationDelay=(i%9)*.27+'s'; });
 let shown=1; const showGun=()=>$('show').innerHTML=GUNS[shown++%GUNS.length].art; showGun(); setInterval(showGun,1800);
-$('sizes').onclick=e=>{ const n=e.target.dataset.n; if(!n) return; $('size').value=n; [...$('sizes').children].forEach(c=>c.classList.toggle('sel',c===e.target)); beep(700,.08); };
+$('sizes').onclick=e=>{ if(e.target.tagName!=='BUTTON') return; const k=e.target.textContent; $('size').value=k==='⌫'?'':k; status(''); beep(700,.08); };
 $('pad').innerHTML=['1','2','3','4','5','6','7','8','9','0','⌫'].map(k=>'<button>'+k+'</button>').join('');
 $('pad').onclick=e=>{ if(e.target.tagName!=='BUTTON') return; const k=e.target.textContent, c=$('code'); c.value=k==='⌫'?c.value.slice(0,-1):(c.value+k).slice(0,5); };
 const man=(x,c)=>C(x,20,11,'#e0ac69')+Q('M'+(x-11)+' 18q11-22 22 0z','#33691e')+Q('M'+(x-14)+' 34h28l5 28h-10v22h-8V66h-2v18h-8V62h-10z',c)+RC(x-24,44,34,6,K);
@@ -691,7 +743,9 @@ card($('solo'),'<ellipse cx="80" cy="45" rx="55" ry="16" fill="#90a4ae"/><ellips
 card($('solo2'),man(80,'#6a1b9a')+'<circle cx="80" cy="48" r="30" fill="none" stroke="#ff1744" stroke-width="3"/>','PERSON','इंसान पर निशाना');
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>createRoom(b.dataset.mode));
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{ status(''); show(b.dataset.go); beep(700,.08); });
-if(window.cocoSsd) loadModel().catch(()=>{});
+const ai=t=>$('ver').textContent='Version 10 · '+t;
+ai('AI load हो रहा है...');
+setTimeout(()=>loadModel().then(()=>ai('AI तैयार ✅')).catch(()=>ai('AI load नहीं हुआ, internet check करो')),400);
 
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
