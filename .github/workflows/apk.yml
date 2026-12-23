@@ -16,6 +16,14 @@ jobs:
           M=app/app/src/main
           mkdir -p $M/java/com/lightwar $M/assets $M/res/drawable
           sed 's/<img src="icon-192.png"[^>]*>//' index.html > $M/assets/index.html
+          L=$M/assets/lib; mkdir -p $L
+          N=https://cdn.jsdelivr.net/npm
+          G=https://storage.googleapis.com/tfjs-models/savedmodel/ssdlite_mobilenet_v2
+          curl -fsSLo $L/tf.min.js $N/@tensorflow/tfjs@4.22.0/dist/tf.min.js
+          curl -fsSLo $L/coco-ssd.min.js $N/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js
+          curl -fsSLo $L/peerjs.min.js $N/peerjs@1.5.4/dist/peerjs.min.js
+          curl -fsSLo $L/model.json $G/model.json
+          for f in $(jq -r '.weightsManifest[].paths[]' $L/model.json); do curl -fsSLo $L/$f $G/$f; done
           cat > app/settings.gradle <<'X'
           pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
           dependencyResolutionManagement { repositories { google(); mavenCentral() } }
@@ -35,7 +43,7 @@ jobs:
             <uses-permission android:name="android.permission.INTERNET"/>
             <uses-permission android:name="android.permission.VIBRATE"/>
             <application android:label="Light War" android:icon="@drawable/icon" android:theme="@android:style/Theme.Black.NoTitleBar">
-              <activity android:name=".MainActivity" android:exported="true" android:screenOrientation="portrait" android:configChanges="orientation|screenSize|keyboardHidden">
+              <activity android:name=".MainActivity" android:exported="true" android:screenOrientation="sensorLandscape" android:configChanges="orientation|screenSize|keyboardHidden">
                 <intent-filter>
                   <action android:name="android.intent.action.MAIN"/>
                   <category android:name="android.intent.category.LAUNCHER"/>
@@ -66,6 +74,10 @@ jobs:
               else load();
             }
             @Override public void onRequestPermissionsResult(int c, String[] p, int[] r) { load(); }
+            @Override public void onWindowFocusChanged(boolean f) {
+              super.onWindowFocusChanged(f);
+              if (f) getWindow().getDecorView().setSystemUiVisibility(5894);
+            }
             private void load() {
               web = new WebView(this);
               web.getSettings().setJavaScriptEnabled(true);
@@ -73,6 +85,19 @@ jobs:
               web.getSettings().setMediaPlaybackRequiresUserGesture(false);
               web.setWebChromeClient(new WebChromeClient() {
                 @Override public void onPermissionRequest(PermissionRequest q) { q.grant(q.getResources()); }
+              });
+              web.setWebViewClient(new WebViewClient() {
+                @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
+                  String n = r.getUrl().getLastPathSegment();
+                  if (n == null) return null;
+                  try {
+                    java.io.InputStream in = getAssets().open("lib/" + n);
+                    java.util.Map<String, String> h = new java.util.HashMap<>();
+                    h.put("Access-Control-Allow-Origin", "*");
+                    String type = n.endsWith(".js") ? "application/javascript" : n.endsWith(".json") ? "application/json" : "application/octet-stream";
+                    return new WebResourceResponse(type, null, 200, "OK", h, in);
+                  } catch (Exception e) { return null; }
+                }
               });
               setContentView(web);
               try {
@@ -89,3 +114,4 @@ jobs:
         run: |
           cp app/app/build/outputs/apk/debug/app-debug.apk LightWar.apk
           gh release create v${{ github.run_number }} LightWar.apk --title "Light War ${{ github.run_number }}" --latest
+          
