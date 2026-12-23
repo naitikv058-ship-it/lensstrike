@@ -42,7 +42,7 @@ jobs:
             <uses-permission android:name="android.permission.CAMERA"/>
             <uses-permission android:name="android.permission.INTERNET"/>
             <uses-permission android:name="android.permission.VIBRATE"/>
-            <application android:label="Light War" android:icon="@drawable/icon" android:theme="@android:style/Theme.Black.NoTitleBar">
+            <application android:label="LensStrike" android:icon="@drawable/icon" android:theme="@android:style/Theme.Black.NoTitleBar">
               <activity android:name=".MainActivity" android:exported="true" android:screenOrientation="sensorLandscape" android:configChanges="orientation|screenSize|keyboardHidden">
                 <intent-filter>
                   <action android:name="android.intent.action.MAIN"/>
@@ -52,12 +52,14 @@ jobs:
             </application>
           </manifest>
           X
-          cat > $M/res/drawable/icon.xml <<'X'
-          <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-            <path android:fillColor="#3b0d14" android:pathData="M0,0h108v108h-108z"/>
-            <path android:strokeColor="#ffffff" android:strokeWidth="5" android:pathData="M54,24a30,30 0,1 1,-0.1 0z M54,12v18 M54,78v18 M12,54h18 M78,54h18"/>
-            <path android:fillColor="#ffd600" android:pathData="M59,25L42,57h11l-5,26l20,-35h-12l8,-23z"/>
-          </vector>
+          mkdir -p $M/res/drawable-v26
+          cp icon.png $M/res/drawable/icon.png
+          cp icon.png $M/res/drawable/art.png
+          cat > $M/res/drawable-v26/icon.xml <<'X'
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+            <background android:drawable="@drawable/art"/>
+            <foreground android:drawable="@android:color/transparent"/>
+          </adaptive-icon>
           X
           cat > $M/java/com/lightwar/MainActivity.java <<'X'
           package com.lightwar;
@@ -113,5 +115,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp app/app/build/outputs/apk/debug/app-debug.apk LightWar.apk
-          gh release create v${{ github.run_number }} LightWar.apk --title "Light War ${{ github.run_number }}" --latest
+          gh release create v${{ github.run_number }} LightWar.apk --title "LensStrike ${{ github.run_number }}" --latest
           
