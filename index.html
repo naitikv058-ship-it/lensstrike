@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Light War</title>
+<title>LensStrike</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <meta name="theme-color" content="#0b0f14">
@@ -156,11 +156,11 @@ h1{animation:glow 1.5s ease-in-out infinite alternate}
 .hitfx{width:80px;animation:boomx .25s ease-out forwards}
 .banner{position:absolute;left:50%;top:30%;transform:translateX(-50%);display:flex;gap:10px;align-items:center;background:linear-gradient(90deg,transparent,#b71c1c,transparent);padding:6px 50px;font-size:26px;font-weight:900;color:#ffd600;white-space:nowrap;pointer-events:none;animation:pop .4s}
 .banner svg{width:44px;height:44px}
-#menu img{width:44px;height:44px}#menu #show{height:48px}#menu button{padding:7px}
+#menu .logo{width:54px;height:54px;border-radius:12px;box-shadow:0 0 16px #f5b82e88;flex:none}#menu #show{height:48px}#menu button{padding:7px}
 </style>
 </head>
 <body>
-<div id="splash"><i></i><b>LIGHT WAR</b><s></s></div>
+<div id="splash"><i></i><b>LENSSTRIKE</b><s></s></div>
 <video id="cam" autoplay playsinline muted></video>
 <div id="play" class="hide">
   <div id="scope" class="hide"></div><div id="cross"></div>
@@ -182,13 +182,13 @@ h1{animation:glow 1.5s ease-in-out infinite alternate}
   <div id="flash"></div><div id="boom"></div><div id="msg"></div><div id="count" class="hide"></div>
 </div>
 <div class="screen page" id="menu">
-  <img src="icon-192.png" width="56" height="56" alt="">
-  <h1>LIGHT WAR</h1>
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="logo"><rect width="512" height="512" rx="110" fill="url(#i_bg)"/><defs><radialGradient id="i_bg" cx="50%" cy="42%" r="70%"><stop offset="0" stop-color="#3a1030"/><stop offset=".55" stop-color="#14101f"/><stop offset="1" stop-color="#05060a"/></radialGradient><linearGradient id="i_gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".45" stop-color="#f5b82e"/><stop offset=".7" stop-color="#9a6510"/><stop offset="1" stop-color="#ffd86b"/></linearGradient><linearGradient id="i_steel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#46506b"/><stop offset="1" stop-color="#10131f"/></linearGradient><radialGradient id="i_core"><stop offset="0" stop-color="#ff5a36" stop-opacity=".95"/><stop offset="1" stop-color="#ff1744" stop-opacity="0"/></radialGradient><linearGradient id="i_bolt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#ffe45c"/><stop offset="1" stop-color="#ff7a00"/></linearGradient></defs><path d="M424.0,256.0 L461.0,256.0" stroke="url(#i_gold)" stroke-width="16" stroke-linecap="round"/><path d="M256.0,424.0 L256.0,461.0" stroke="url(#i_gold)" stroke-width="16" stroke-linecap="round"/><path d="M88.0,256.0 L51.0,256.0" stroke="url(#i_gold)" stroke-width="16" stroke-linecap="round"/><path d="M256.0,88.0 L256.0,51.0" stroke="url(#i_gold)" stroke-width="16" stroke-linecap="round"/><circle cx="256" cy="256" r="172" fill="#0a0c14" stroke="url(#i_gold)" stroke-width="18"/><path d="M414.0,256.0 A158 158 0 0 1 351.7,381.7 L263.4,359.7 Z" fill="url(#i_steel)" stroke="#05060a" stroke-width="4"/><path d="M335.0,392.8 A158 158 0 0 1 195.0,401.7 L169.8,314.2 Z" fill="url(#i_steel)" stroke="#05060a" stroke-width="4"/><path d="M177.0,392.8 A158 158 0 0 1 99.3,276.0 L162.5,210.5 Z" fill="url(#i_steel)" stroke="#05060a" stroke-width="4"/><path d="M98.0,256.0 A158 158 0 0 1 160.3,130.3 L248.6,152.3 Z" fill="url(#i_steel)" stroke="#05060a" stroke-width="4"/><path d="M177.0,119.2 A158 158 0 0 1 317.0,110.3 L342.2,197.8 Z" fill="url(#i_steel)" stroke="#05060a" stroke-width="4"/><path d="M335.0,119.2 A158 158 0 0 1 412.7,236.0 L349.5,301.5 Z" fill="url(#i_steel)" stroke="#05060a" stroke-width="4"/><circle cx="256" cy="256" r="110" fill="#07080e" stroke="url(#i_gold)" stroke-width="7"/><circle cx="256" cy="256" r="106" fill="url(#i_core)"/><path d="M300 118 L190 278 L250 278 L214 398 L332 226 L268 226 Z" fill="url(#i_bolt)" stroke="#3a1500" stroke-width="7" stroke-linejoin="round"/><path d="M148 190 A128 128 0 0 1 222 133" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="10" stroke-linecap="round"/></svg>
+  <h1>LENSSTRIKE</h1>
   <svg id="show" viewBox="0 0 200 100"></svg>
   <button class="big" data-go="modes">▶ PLAY</button>
   <div class="row"><button data-go="joinP" style="background:#1565c0">🔗 Join</button><button data-go="prac" style="background:#37474f">🎯 Practice</button></div>
   <button data-go="settings" style="background:#263238;max-width:420px">⚙️ Settings · Language</button>
-  <small id="ver">Version 11</small>
+  <small id="ver">Version 13</small>
   <p id="status"></p>
 </div>
 <div class="screen page hide" id="modes">
@@ -852,7 +852,7 @@ card($('solo'),'<ellipse cx="80" cy="45" rx="55" ry="16" fill="#90a4ae"/><ellips
 card($('solo2'),man(80,'#6a1b9a')+'<circle cx="80" cy="48" r="30" fill="none" stroke="#ff1744" stroke-width="3"/>','PERSON','इंसान पर निशाना');
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>createRoom(b.dataset.mode));
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{ status(''); show(b.dataset.go); beep(700,.08); });
-const ai=t=>$('ver').textContent='Version 11 · '+t;
+const ai=t=>$('ver').textContent='Version 13 · '+t;
 ai('AI load हो रहा है...');
 setTimeout(()=>loadModel().then(()=>ai('AI तैयार ✅')).catch(()=>ai('AI load नहीं हुआ, internet check करो')),400);
 
