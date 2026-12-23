@@ -78,6 +78,26 @@ h1{animation:glow 1.5s ease-in-out infinite alternate}
 @keyframes glow{to{text-shadow:0 0 18px #ff9100,0 3px 0 #c62828}}
 .fx{position:fixed;bottom:-10px;width:5px;height:5px;border-radius:50%;background:#ff9100;box-shadow:0 0 8px #ffd600;animation:rise 4s linear infinite;pointer-events:none}
 @keyframes rise{to{transform:translateY(-105vh);opacity:0}}
+@media (orientation:portrait){.screen,#splash{width:100dvh!important;height:100vw!important;right:auto!important;bottom:auto!important;transform-origin:0 0;transform:translateX(100vw) rotate(90deg)}}
+#splash i{width:80vmin;height:80vmin}
+.fx{position:absolute}
+@keyframes rise{to{transform:translateY(-105vmin);opacity:0}}
+#menu{flex-direction:row;justify-content:center;align-items:center;gap:24px;padding:8px 16px;overflow:hidden}
+#menu>*{margin:0!important}
+.col{display:flex;flex-direction:column;align-items:center;gap:6px;width:46%;max-width:360px;z-index:1}
+.col button,.col input{padding:7px;font-size:15px}
+#sizes button{background:#263238;border:2px solid transparent}
+#sizes button.sel{background:#c62828;border-color:#ffd600}
+#pad{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;width:100%}
+#pad button{background:#263238}
+#show{width:100%;max-width:260px;height:70px;overflow:visible;animation:float 2s ease-in-out infinite alternate}
+@keyframes float{from{transform:translateY(-4px) rotate(-3deg)}to{transform:translateY(5px) rotate(3deg)}}
+.radar{position:absolute;left:-30vmin;top:-30vmin;width:90vmin;height:90vmin;border-radius:50%;border:2px solid #ff910033;background:conic-gradient(#ff910044,transparent 25%);animation:spin 4s linear infinite;pointer-events:none}
+.tracer{position:absolute;left:-90px;width:70px;height:3px;background:linear-gradient(90deg,transparent,#ffd600,#fff);animation:fly 1.6s linear infinite;pointer-events:none}
+@keyframes fly{40%,100%{left:110%}}
+#count{left:0;width:100%;top:34%;text-align:center;font-size:80px;font-weight:900;color:#ffd600;text-shadow:0 5px 0 #c62828,0 0 20px #000;pointer-events:none;z-index:6}
+.conf{position:absolute;top:-12px;width:8px;height:12px;animation:fall 2.5s linear infinite;pointer-events:none}
+@keyframes fall{to{transform:translateY(105vmin) rotate(720deg)}}
 </style>
 </head>
 <body>
@@ -95,16 +115,24 @@ h1{animation:glow 1.5s ease-in-out infinite alternate}
   <button class="pad" id="gunB"></button><button class="pad" id="set">⚙️</button>
   <div id="guns" class="hide"></div>
   <div id="setBar" class="hide">Button को खींचकर रखो <button id="resetB">Reset</button><button id="doneB">Done</button></div>
-  <div id="flash"></div><div id="boom"></div><div id="msg"></div>
+  <div id="flash"></div><div id="boom"></div><div id="msg"></div><div id="count" class="hide"></div>
 </div>
 <div class="screen" id="menu">
-  <img src="icon-192.png" width="64" height="64" alt="">
-  <h1>LIGHT WAR</h1>
-  <div class="row"><select id="size"><option value="2">2 लोग</option><option value="4" selected>4 लोग</option><option value="6">6 लोग</option><option value="7">7 लोग</option></select></div>
-  <div class="row"><button id="create">Room बनाओ</button><button id="solo" style="background:#37474f">Practice</button></div>
-  <div class="row"><input id="code" inputmode="numeric" maxlength="4" placeholder="4 अंक का code"><button id="join">Join करो</button></div>
-  <p id="status"></p>
-  <small id="ver">Version 4</small>
+  <div class="radar"></div>
+  <div class="col">
+    <img src="icon-192.png" width="64" height="64" alt="">
+    <h1>LIGHT WAR</h1>
+    <svg id="show" viewBox="0 0 200 90"></svg>
+    <small id="ver">Version 5</small>
+    <p id="status"></p>
+  </div>
+  <div class="col">
+    <input type="hidden" id="size" value="4">
+    <div class="row" id="sizes"><button data-n="2">2 लोग</button><button data-n="4" class="sel">4 लोग</button><button data-n="6">6 लोग</button><button data-n="7">7 लोग</button></div>
+    <div class="row"><button id="create">Room बनाओ</button><button id="solo" style="background:#37474f">Practice</button></div>
+    <div class="row"><input id="code" readonly inputmode="none" placeholder="Code"><button id="join">Join करो</button></div>
+    <div id="pad"></div>
+  </div>
 </div>
 <div class="screen hide" id="room">
   <h2 id="roomCode"></h2>
@@ -259,9 +287,15 @@ function reload(){
   const g=gun; setTimeout(()=>{ if(g===gun){ ammo=GUNS[g].mag; reloading=false; gear(); } },500);
 }
 
+let readyAt=0;
+function countdown(){
+  readyAt=Date.now()+3000;
+  ['3','2','1','FIGHT!'].forEach((t,i)=>setTimeout(()=>{ $('count').textContent=t; $('count').classList.remove('hide'); beep(i<3?500:1200,i<3?.2:.6); },i*1000));
+  setTimeout(()=>$('count').classList.add('hide'),3600);
+}
 function render(old){
   const mine=S.p[me];
-  if(S.phase==='play' && old.phase!=='play'){ nades=2; mines=1; meds=1; mineUntil=0; drop=null; nextDrop=Date.now()+8000; setGun(gun); msg(window.innerHeight>window.innerWidth?'📱 फ़ोन आड़ा पकड़ो · FIGHT! ⚔️':'FIGHT! ⚔️'); beep(1200,.6); }
+  if(S.phase==='play' && old.phase!=='play'){ nades=2; mines=1; meds=1; mineUntil=0; drop=null; nextDrop=Date.now()+8000; setGun(gun); countdown(); }
   else if(mine && old.p[me] && mine.hp<old.p[me].hp){ beep(200,.3); buzz(200); blink('flash',.5); pop('−'+(old.p[me].hp-mine.hp)+' DAMAGE',true); }
   if(mine && old.p[me] && old.phase==='play' && (mine.k||0)>(old.p[me].k||0)){ pop('☠️ KILL!'); beep(1500,.5); }
   if(mine) $('kills').textContent='☠️ '+(mine.k||0)+' Kill  💥 '+(mine.d||0);
@@ -319,7 +353,7 @@ function explode(list,dmg,label){
 }
 function shoot(){
   const G=GUNS[gun];
-  if(!alive() || reloading || Date.now()-lastShot<G.gap) return;
+  if(!alive() || Date.now()<readyAt || reloading || Date.now()-lastShot<G.gap) return;
   if(!ammo) return reload();
   lastShot=Date.now(); ammo--; gear();
   beep(G.snd,.15);
@@ -412,12 +446,12 @@ place();
 $('scopeB').onclick = () => { if(!editing) setScope(!scoped); };
 $('reload').onclick = () => { if(!editing) reload(); };
 $('nade').onclick = () => {
-  if(editing || !alive() || !nades) return;
+  if(editing || !alive() || Date.now()<readyAt || !nades) return;
   nades--; gear(); msg('💣 Grenade! निशाना दुश्मन पर रखो...'); beep(500,.2);
   setTimeout(()=>explode(people,40,'Grenade'),2000);
 };
 $('mine').onclick = () => {
-  if(editing || !alive() || !mines) return;
+  if(editing || !alive() || Date.now()<readyAt || !mines) return;
   mines--; mineUntil=Date.now()+30000; gear(); msg('🧨 Mine लगा: कैमरा रास्ते पर रखो (30 sec)');
   setTimeout(gear,30100);
 };
@@ -472,9 +506,16 @@ $('join').onclick = async()=>{
 $('solo').onclick = async()=>{ lock(true); try{ await setup(); solo=true; host=true; me=0; S.p=[{hp:100},{hp:100}]; newGame(); }catch(e){ fail(e); } };
 $('startBtn').onclick = newGame;
 $('again').onclick = newGame;
-for(let i=0;i<14;i++){ const d=document.createElement('i'); d.className='fx'; d.style.left=(i*7+3)+'%'; d.style.animationDelay=(i%7)*.6+'s'; $('menu').appendChild(d); }
+function deco(cls,n,set){ for(let i=0;i<n;i++){ const d=document.createElement('i'); d.className=cls; set(d,i); $(cls==='conf'?'end':'menu').appendChild(d); } }
+deco('fx',16,(d,i)=>{ d.style.left=(i*6+3)+'%'; d.style.animationDelay=(i%7)*.6+'s'; });
+deco('tracer',5,(d,i)=>{ d.style.top=(10+i*20)+'%'; d.style.animationDelay=i*.7+'s'; });
+deco('conf',24,(d,i)=>{ d.style.left=(i*4+2)+'%'; d.style.background=P[i%7][1]; d.style.animationDelay=(i%9)*.27+'s'; });
+let shown=1; const showGun=()=>$('show').innerHTML=GUNS[shown++%GUNS.length].art; showGun(); setInterval(showGun,1800);
+$('sizes').onclick=e=>{ const n=e.target.dataset.n; if(!n || $('create').disabled) return; $('size').value=n; [...$('sizes').children].forEach(c=>c.classList.toggle('sel',c===e.target)); beep(700,.08); };
+$('pad').innerHTML=['1','2','3','4','5','6','7','8','9','0','⌫'].map(k=>'<button>'+k+'</button>').join('');
+$('pad').onclick=e=>{ if(e.target.tagName!=='BUTTON') return; const k=e.target.textContent, c=$('code'); c.value=k==='⌫'?c.value.slice(0,-1):(c.value+k).slice(0,4); };
 if(window.cocoSsd) loadModel().catch(()=>{});
-if(window.innerHeight>window.innerWidth) $('ver').textContent='Version 4';
+
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
