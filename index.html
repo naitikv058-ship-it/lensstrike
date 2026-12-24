@@ -161,6 +161,18 @@ h1{animation:glow 1.5s ease-in-out infinite alternate}
 @keyframes fly2{from{transform:translate(var(--sx),var(--sy)) rotate(var(--r)) scale(1.2)}to{transform:translate(var(--x,0px),var(--y,0px)) rotate(var(--r)) scale(.45)}}
 #pick{border-top:1px solid #fff4;padding-top:6px}
 .pad.sel{outline:4px solid #00e5ff!important}
+#wave{position:absolute;top:56px;left:50%;transform:translateX(-50%);text-align:center;font-size:13px;font-weight:900;text-shadow:0 0 5px #000;pointer-events:none;white-space:nowrap}
+#wave .bar{width:260px;height:12px;border:1px solid #fff;margin:2px auto}
+#wave .bar i{background:linear-gradient(90deg,#d500f9,#ff1744)}
+.drone{filter:drop-shadow(0 0 7px #ff1744)}
+.drone.boss{width:210px;margin:-70px 0 0 -105px;filter:drop-shadow(0 0 18px #d500f9)}
+.drone.boss b{height:130px}.drone.boss svg{width:210px;height:130px}
+.drone.boss i{display:none}
+.drone.hurt svg{filter:brightness(2.2)}
+.bolt{position:absolute;width:18px;height:18px;margin:-9px;border-radius:50%;background:radial-gradient(#fff,#ff1744 45%,transparent 72%);box-shadow:0 0 16px 6px #ff1744aa;pointer-events:none;animation:bolt .6s ease-in forwards}
+.bolt.big{width:38px;height:38px;margin:-19px;background:radial-gradient(#fff,#d500f9 45%,transparent 72%);box-shadow:0 0 26px 10px #d500f9aa}
+@keyframes bolt{to{left:50%;top:82%;transform:scale(2.4);opacity:.6}}
+#play.danger::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(transparent 45%,#6a1b9a88);animation:throb .9s infinite alternate}
 </style>
 </head>
 <body>
@@ -169,7 +181,7 @@ h1{animation:glow 1.5s ease-in-out infinite alternate}
   <div id="scope" class="hide"></div><div id="cross"></div>
   <svg id="gun" viewBox="0 0 200 100"></svg>
   <div id="hud"></div><div id="kills"></div><div id="feed"></div><div id="item" class="hide"></div>
-  <div id="ammo"></div><div id="tags"></div><div id="low" class="hide"></div>
+  <div id="ammo"></div><div id="tags"></div><div id="wave"></div><div id="low" class="hide"></div>
   <button class="pad" id="fire">FIRE</button><button class="pad" id="fire2">FIRE</button>
   <button class="pad" id="scopeB">SCOPE<br>OFF</button>
   <button class="pad" id="reload">RELOAD</button>
@@ -192,7 +204,7 @@ h1{animation:glow 1.5s ease-in-out infinite alternate}
   <button class="big" data-go="modes">▶ PLAY</button>
   <div class="row"><button data-go="joinP" style="background:#1565c0">🔗 Join</button><button data-go="prac" style="background:#37474f">🎯 Practice</button></div>
   <button data-go="settings" style="background:#263238;max-width:420px">⚙️ Settings · Language</button>
-  <small id="ver">Version 14</small>
+  <small id="ver">Version 15</small>
   <p id="status"></p>
 </div>
 <div class="screen page hide" id="modes">
@@ -551,6 +563,7 @@ function projectile(g){
   fromMuzzle();
 }
 function countdown(){
+  resetWave();
   tracks=[];
   versus();
   readyAt=Date.now()+3000;
@@ -583,7 +596,7 @@ function render(old){
   } else {
     const winner=S.p.findIndex(q=>q&&q.hp>0), over=S.phase==='over', won=winner>=0&&teamOf(winner)===teamOf(me);
     $('endTitle').textContent = over&&won ? (S.mode==='solo'?'🏆 आप Winner!':'🏆 आपकी team जीती!') : mine.hp===0 ? '💀 आप मारे गए' : 'Game खत्म';
-    $('endText').textContent = (!over ? 'बाकी खिलाड़ी अभी खेल रहे हैं' : solo ? 'Practice पूरी!' : winner>=0 ? (S.mode==='solo'?'Winner: '+P[winner][0]:won?'शानदार!':'दूसरी team जीती') : '')+' · आपके kills: '+(mine.k||0)+' · damage: '+(mine.d||0);
+    $('endText').textContent = (!over ? 'बाकी खिलाड़ी अभी खेल रहे हैं' : practice==='drone'?(won?'आपने BOSS DRONE को गिरा दिया!':'Drones जीत गए, फिर कोशिश करो')+' · Drone '+downed+'/'+GOAL:solo ? 'Practice पूरी!' : winner>=0 ? (S.mode==='solo'?'Winner: '+P[winner][0]:won?'शानदार!':'दूसरी team जीती') : '')+' · आपके kills: '+(mine.k||0)+' · damage: '+(mine.d||0);
     $('again').classList.toggle('hide', !(over&&host));
     show('end'); playUI(false);
   }
@@ -687,6 +700,7 @@ const PADS=['fire','fire2','scopeB','reload','nade','mine','med','gunB'];
 const opts={op:90,sens:100,vol:90,smooth:true,lang:'hi'};
 try{ Object.assign(opts,JSON.parse(localStorage.getItem('opts'))||{}); }catch(e){}
 const EN=[
+ ['आपने BOSS DRONE को गिरा दिया!','You brought down the BOSS DRONE!'],['Drones जीत गए, फिर कोशिश करो','The drones won, try again'],
  ['Button को खींचकर अपनी जगह रखो','Drag buttons where you want them'],['बटन की रोशनी','Button brightness'],['कोई button दबाओ','Tap a button'],['दायाँ','right'],['बायाँ','left'],['Gun बदलो','Change gun'],['बाहर','Exit'],['Lag कम करो','Reduce lag'],['आवाज़','Volume'],
  ['जगह नहीं है, code गलत है, या game शुरू हो चुका है','Room full, wrong code, or game already started'],['Host से connection टूट गया। दोबारा join करो।','Lost connection to host. Join again.'],
  ['रंग नहीं पहचाना, छाती के रंग पर निशाना लगाओ','Colour not found, aim at the chest colour'],['💣 Grenade! निशाना दुश्मन पर रखो...','💣 Grenade! Keep aim on the enemy...'],
@@ -761,13 +775,38 @@ $('guns').onclick = e => { const b=e.target.closest('[data-g]'); if(b) setGun(b.
 $('gunB').onclick = () => { if(!editing) $('guns').classList.toggle('hide'); };
 
 // Practice के drone
-let drones=[];
-function spawnDrone(){
-  const el=document.createElement('div'); el.className='drone'; el.innerHTML='<i></i><b>'+DRONE+'</b>';
+const GOAL=20, BOSS_HP=1000;
+let drones=[], downed=0, bossStage=0;   // 0: छोटे drone, 1: BOSS आ रहा है, 2: BOSS
+const BIG='<svg viewBox="0 0 200 124"><g stroke="#000" stroke-width="3"><path d="M40 40L80 62M160 40L120 62M30 92L80 78M170 92L120 78" stroke="#607d8b" stroke-width="11"/><g class="rotor" fill="#cfd8dc"><ellipse cx="38" cy="34" rx="36" ry="7"/><ellipse cx="162" cy="34" rx="36" ry="7"/><ellipse cx="28" cy="88" rx="26" ry="6"/><ellipse cx="172" cy="88" rx="26" ry="6"/></g><path d="M62 48L100 30L138 48L148 80L122 104H78L52 80Z" fill="#311b4f"/><path d="M62 48L48 20L84 38ZM138 48L152 20L116 38Z" fill="#b71c1c"/><circle cx="100" cy="70" r="20" fill="#111"/><circle cx="100" cy="70" r="11" fill="#ff1744"/><circle cx="95" cy="65" r="4" fill="#fff" stroke="none"/><path d="M70 92h14v22H70zM116 92h14v22h-14z" fill="#455a64"/></g></svg>';
+function spawnDrone(boss){
+  const el=document.createElement('div'); el.className=boss?'drone boss':'drone'; el.innerHTML='<i></i><b>'+(boss?BIG:DRONE)+'</b>';
   $('play').appendChild(el);
-  drones.push({el,hp:30,x:10+Math.random()*80,y:20+Math.random()*55,t:Math.random()*9,px:50,py:0});
+  drones.push({el,boss,hp:boss?BOSS_HP:30,x:boss?50:10+Math.random()*80,y:boss?38:20+Math.random()*50,t:Math.random()*9,px:50,py:0,next:Date.now()+(boss?2500:3000+Math.random()*5000)});
 }
 function clearDrones(){ drones.forEach(d=>d.el.remove()); drones=[]; }
+function resetWave(){ clearDrones(); downed=0; bossStage=0; $('wave').innerHTML=''; $('play').classList.remove('danger'); }
+function waveHud(){
+  const boss=drones.find(d=>d.boss);
+  const html=practice!=='drone'?'':boss?'☠️ BOSS DRONE '+boss.hp+'<div class="bar"><i style="width:'+boss.hp/BOSS_HP*100+'%"></i></div>':bossStage?'':'🛸 Drone '+downed+'/'+GOAL;
+  if($('wave')._html!==html) $('wave').innerHTML=$('wave')._html=html;
+}
+function callBoss(){
+  bossStage=1; clearDrones();
+  addFx('banner','⚠️ BOSS DRONE!',2500); $('play').classList.add('danger');
+  [0,450,900,1350].forEach(t=>setTimeout(()=>beep(900,.4),t)); buzz([300,150,300]);
+  reserve+=240; meds++; gear();   // बड़ी लड़ाई के लिए सामान
+  setTimeout(()=>{ if(practice==='drone' && alive() && bossStage===1){ bossStage=2; spawnDrone(true); } },2500);
+}
+function attack(d){
+  const el=document.createElement('div'); el.className=d.boss?'bolt big':'bolt';
+  el.style.left=d.px+'%'; el.style.top=d.py+'%';
+  $('play').appendChild(el); beep(d.boss?250:600,.15);
+  setTimeout(()=>{
+    el.remove();
+    if(practice!=='drone' || !alive() || editing) return;
+    update(()=>{ const q=S.p[me]; q.hp=Math.max(0,q.hp-(d.boss?8:3)); });
+  },600);
+}
 
 // पिछले और नए frame को मिलाकर पता करो कि कैमरा कितना हिला
 const MW=64, MH=36, R=9;
@@ -803,25 +842,40 @@ setInterval(()=>{
   if(!need) prev=null;
   const [dx,dy]=need?motion():[0,0];
   if(practice==='drone'){
-    while(drones.length<3) spawnDrone();
+    if(!bossStage) while(drones.length<Math.min(5,GOAL-downed)) spawnDrone();
     for(const d of drones){
       d.t+=.05; d.x=wrap(d.x+dx); d.y=wrap(d.y+dy);
-      d.px=d.x+Math.sin(d.t)*6; d.py=d.y+Math.sin(d.t*1.7)*5;
+      d.px=d.x+Math.sin(d.t)*(d.boss?14:6); d.py=d.y+Math.sin(d.t*1.7)*5;
       d.el.style.left=d.px+'%'; d.el.style.top=d.py+'%';
+      // screen पर दिख रहा हो तभी हमला
+      if(Date.now()>d.next){
+        d.next=Date.now()+(d.boss?2000:4000+Math.random()*4000);
+        if(!editing && Date.now()>readyAt && d.px>0 && d.px<100 && d.py>0 && d.py<100) attack(d);
+      }
     }
+    waveHud();
   } else clearDrones();
   moveDrop(dx,dy);
 },70);
 function droneAt(){
   const W=$('play').offsetWidth, H=$('play').offsetHeight;
-  return drones.find(d=>Math.hypot((d.px-50)/100*W,(d.py-50)/100*H)<60);
+  return drones.find(d=>Math.hypot((d.px-50)/100*W,(d.py-50)/100*H)<(d.boss?100:60));
 }
 function hurtDrone(d,dmg){
+  if(!drones.includes(d)) return;
   const real=Math.min(d.hp,dmg); d.hp-=real; pop('−'+real+' DAMAGE');
-  d.el.firstChild.style.opacity=d.hp/30;
+  d.el.classList.add('hurt'); setTimeout(()=>d.el.classList.remove('hurt'),70);
+  if(!d.boss) d.el.firstChild.style.opacity=d.hp/30;
   const down=d.hp<=0;
-  if(down){ d.el.remove(); drones=drones.filter(x=>x!==d); }
-  update(()=>{ const q=S.p[me]; q.d=(q.d||0)+real; if(down) q.k=(q.k||0)+1; });
+  if(down){
+    d.el.remove(); drones=drones.filter(x=>x!==d);
+    addFx('ex',BOOM,600); const e=$('play').lastElementChild; if(e&&e.style){ e.style.left=d.px+'%'; e.style.top=d.py+'%'; }
+    play(d.boss?10:8); if(!d.boss) downed++;
+  }
+  update(()=>{ const q=S.p[me]; q.d=(q.d||0)+real; if(down) q.k=(q.k||0)+1; if(down && d.boss) S.p[1].hp=0; });
+  if(down && !d.boss && downed>=GOAL && !bossStage) callBoss();
+  if(down && d.boss){ $('play').classList.remove('danger'); buzz(800); }
+  waveHud();
 }
 
 // गिरा हुआ सामान: कैमरा उसकी तरफ़ घुमाओ
