@@ -173,6 +173,27 @@ h1{animation:glow 1.5s ease-in-out infinite alternate}
 .bolt.big{width:38px;height:38px;margin:-19px;background:radial-gradient(#fff,#d500f9 45%,transparent 72%);box-shadow:0 0 26px 10px #d500f9aa}
 @keyframes bolt{to{left:50%;top:82%;transform:scale(2.4);opacity:.6}}
 #play.danger::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(transparent 45%,#6a1b9a88);animation:throb .9s infinite alternate}
+#fwd,#back{display:none;font-size:22px;touch-action:none}
+#play.lv #fwd,#play.lv #back{display:block}
+#fwd{left:14px;top:23%}#back{left:84px;top:23%}
+#radar{position:absolute;right:8px;top:40px;width:104px;height:104px;pointer-events:none;display:none}
+#play.lv #radar{display:block}
+.pad.off{display:none!important}.edit .pad.off{display:block!important;opacity:.25!important;text-decoration:line-through}
+#setBar{max-height:calc(100% - 62px);overflow-y:auto}
+.foe{position:absolute;transform:translate(-50%,-50%);pointer-events:none;text-align:center;font-size:11px;font-weight:800;text-shadow:0 0 4px #000;white-space:nowrap}
+.foe svg{display:block;width:100%;height:100%;overflow:visible}
+.foe .bar{position:absolute;left:10%;right:10%;top:-9px;height:5px}
+.foe small{position:absolute;left:50%;top:100%;transform:translateX(-50%);font-size:11px}
+.foe.boss{filter:drop-shadow(0 0 16px #d500f9)}.foe.drone2{filter:drop-shadow(0 0 7px #ff1744)}
+.foe.soldier{filter:drop-shadow(0 0 4px #000)}
+.foe.hurt svg{filter:brightness(2.3)}.foe.shoot::after{content:"";position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px;border-radius:50%;background:#ffea00;box-shadow:0 0 18px 9px #ff9100}
+.from{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none;animation:throb .25s infinite alternate}
+.from::after{content:"";position:absolute;left:-16px;top:-112px;border:16px solid transparent;border-bottom:28px solid #ff1744;border-top:0}
+#lvGrid{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;width:100%;max-width:640px;flex:none}
+#lvGrid button{padding:8px 0;margin:0;background:#2e7d32;font-weight:900;min-width:0}
+#lvGrid button.now{background:#c62828;outline:2px solid #ffd600}
+#lvGrid button.boss{border:2px solid #d500f9}
+#lvGrid button:disabled{background:#263238;opacity:.55}
 </style>
 </head>
 <body>
@@ -181,7 +202,7 @@ h1{animation:glow 1.5s ease-in-out infinite alternate}
   <div id="scope" class="hide"></div><div id="cross"></div>
   <svg id="gun" viewBox="0 0 200 100"></svg>
   <div id="hud"></div><div id="kills"></div><div id="feed"></div><div id="item" class="hide"></div>
-  <div id="ammo"></div><div id="tags"></div><div id="wave"></div><div id="low" class="hide"></div>
+  <div id="ammo"></div><div id="tags"></div><div id="wave"></div><canvas id="radar" width="208" height="208"></canvas><button class="pad" id="fwd">⬆</button><button class="pad" id="back">⬇</button><div id="low" class="hide"></div>
   <button class="pad" id="fire">FIRE</button><button class="pad" id="fire2">FIRE</button>
   <button class="pad" id="scopeB">SCOPE<br>OFF</button>
   <button class="pad" id="reload">RELOAD</button>
@@ -193,7 +214,7 @@ h1{animation:glow 1.5s ease-in-out infinite alternate}
     <span>Sensitivity</span><input type="range" data-opt="sens" min="40" max="200" step="10"><b data-val="sens"></b>
     <span>आवाज़</span><input type="range" data-opt="vol" min="0" max="100" step="10"><b data-val="vol"></b>
     <span>Lag कम करो</span><input type="checkbox" data-opt="smooth"><span></span>
-  </div><div class="opts" id="pick"><span id="pickName">कोई button दबाओ</span><input type="range" id="pickOp" min="15" max="100" step="5" disabled><b id="pickVal">-</b></div>
+  </div><div class="opts" id="pick"><span id="pickName">कोई button दबाओ</span><input type="range" id="pickOp" min="15" max="100" step="5" disabled><b id="pickVal">-</b><span>Button का size</span><input type="range" id="pickSize" min="60" max="160" step="10" disabled><b id="pickSz">-</b><span>Button चालू</span><input type="checkbox" id="pickOn" disabled><span></span></div>
   <div class="row"><button id="resetB">Reset</button><button id="doneB">Done</button></div></div>
   <div id="flash"></div><div id="boom"></div><div id="msg"></div><div id="count" class="hide"></div>
 </div>
@@ -201,10 +222,10 @@ h1{animation:glow 1.5s ease-in-out infinite alternate}
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="logo"><rect width="512" height="512" rx="110" fill="url(#i_bg)"/><defs><radialGradient id="i_bg" cx="50%" cy="42%" r="70%"><stop offset="0" stop-color="#3a1030"/><stop offset=".55" stop-color="#14101f"/><stop offset="1" stop-color="#05060a"/></radialGradient><linearGradient id="i_gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".45" stop-color="#f5b82e"/><stop offset=".7" stop-color="#9a6510"/><stop offset="1" stop-color="#ffd86b"/></linearGradient><linearGradient id="i_steel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#46506b"/><stop offset="1" stop-color="#10131f"/></linearGradient><radialGradient id="i_core"><stop offset="0" stop-color="#ff5a36" stop-opacity=".95"/><stop offset="1" stop-color="#ff1744" stop-opacity="0"/></radialGradient><linearGradient id="i_bolt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#ffe45c"/><stop offset="1" stop-color="#ff7a00"/></linearGradient></defs><path d="M424.0,256.0 L461.0,256.0" stroke="url(#i_gold)" stroke-width="16" stroke-linecap="round"/><path d="M256.0,424.0 L256.0,461.0" stroke="url(#i_gold)" stroke-width="16" stroke-linecap="round"/><path d="M88.0,256.0 L51.0,256.0" stroke="url(#i_gold)" stroke-width="16" stroke-linecap="round"/><path d="M256.0,88.0 L256.0,51.0" stroke="url(#i_gold)" stroke-width="16" stroke-linecap="round"/><circle cx="256" cy="256" r="172" fill="#0a0c14" stroke="url(#i_gold)" stroke-width="18"/><path d="M414.0,256.0 A158 158 0 0 1 351.7,381.7 L263.4,359.7 Z" fill="url(#i_steel)" stroke="#05060a" stroke-width="4"/><path d="M335.0,392.8 A158 158 0 0 1 195.0,401.7 L169.8,314.2 Z" fill="url(#i_steel)" stroke="#05060a" stroke-width="4"/><path d="M177.0,392.8 A158 158 0 0 1 99.3,276.0 L162.5,210.5 Z" fill="url(#i_steel)" stroke="#05060a" stroke-width="4"/><path d="M98.0,256.0 A158 158 0 0 1 160.3,130.3 L248.6,152.3 Z" fill="url(#i_steel)" stroke="#05060a" stroke-width="4"/><path d="M177.0,119.2 A158 158 0 0 1 317.0,110.3 L342.2,197.8 Z" fill="url(#i_steel)" stroke="#05060a" stroke-width="4"/><path d="M335.0,119.2 A158 158 0 0 1 412.7,236.0 L349.5,301.5 Z" fill="url(#i_steel)" stroke="#05060a" stroke-width="4"/><circle cx="256" cy="256" r="110" fill="#07080e" stroke="url(#i_gold)" stroke-width="7"/><circle cx="256" cy="256" r="106" fill="url(#i_core)"/><path d="M300 118 L190 278 L250 278 L214 398 L332 226 L268 226 Z" fill="url(#i_bolt)" stroke="#3a1500" stroke-width="7" stroke-linejoin="round"/><path d="M148 190 A128 128 0 0 1 222 133" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="10" stroke-linecap="round"/></svg>
   <h1>LENSSTRIKE</h1>
   <svg id="show" viewBox="0 0 200 100"></svg>
-  <button class="big" data-go="modes">▶ PLAY</button>
+  <div class="row"><button class="big" data-go="modes">▶ PLAY</button><button class="big" id="lvOpen" style="background:#6a1b9a">🏆 LEVELS</button></div>
   <div class="row"><button data-go="joinP" style="background:#1565c0">🔗 Join</button><button data-go="prac" style="background:#37474f">🎯 Practice</button></div>
   <button data-go="settings" style="background:#263238;max-width:420px">⚙️ Settings · Language</button>
-  <small id="ver">Version 16</small>
+  <small id="ver">Version 17</small>
   <p id="status"></p>
 </div>
 <div class="screen page hide" id="modes">
@@ -231,6 +252,13 @@ h1{animation:glow 1.5s ease-in-out infinite alternate}
     <span>आवाज़</span><input type="range" data-opt="vol" min="0" max="100" step="10"><b data-val="vol"></b>
     <span>Lag कम करो</span><input type="checkbox" data-opt="smooth"><span></span>
   </div>
+</div>
+<div class="screen page hide" id="levels">
+  <button class="back" data-go="menu">⬅ Back</button>
+  <h2 id="lvTitle">🏆 LEVELS</h2>
+  <div id="lvGrid"></div>
+  <div class="row"><button id="lvPrev" style="background:#37474f">◀</button><button id="lvNext" style="background:#37474f">▶</button></div>
+  <small>⬆⬇ से या चलकर आगे-पीछे जाओ · Phone घुमाकर 360° देखो · चलते समय आसपास ध्यान रखें</small>
 </div>
 <div class="screen page hide" id="prac">
   <button class="back" data-go="menu">⬅ Back</button>
@@ -389,7 +417,7 @@ function aimedPerson(){
   return people.find(p=>{ const [bx,by,bw,bh]=p.bbox; return x>bx && x<bx+bw && y>by && y<by+bh; });
 }
 async function detect(){
-  if(practice==='drone' || S.phase!=='play'){ people=[]; $('tags').innerHTML=''; return void setTimeout(detect,400); }
+  if(practice==='drone' || practice==='level' || S.phase!=='play'){ people=[]; $('tags').innerHTML=''; return void setTimeout(detect,400); }
   try{ people=grab()?(await model.detect(frame)).filter(f=>f.class==='person' && f.score>.4):[]; }catch(e){ people=[]; }
   const on=!!aimedPerson();
   $('cross').classList.toggle('on', on);
@@ -480,7 +508,7 @@ function who(person){
   return best>=0&&teamOf(best)===teamOf(me)?-1:best;
 }
 
-const PAGES=['menu','modes','joinP','prac','settings','room','end'];
+const PAGES=['levels','menu','modes','joinP','prac','settings','room','end'];
 const show = id => PAGES.forEach(x=>$(x).classList.toggle('hide',x!==id));
 const playUI = v => { $('play').classList.toggle('hide',!v); if(!v) setScope(false); else setTimeout(aimGun,0); };
 const dot = i => '<span class="dot" style="background:'+P[i][1]+'"></span>';
@@ -565,13 +593,14 @@ function projectile(g){
 function countdown(){
   resetWave();
   tracks=[];
-  versus();
+  lvStart();
+  if(practice!=='level') versus();
   readyAt=Date.now()+3000;
   ['3','2','1','FIGHT!'].forEach((t,i)=>setTimeout(()=>{ $('count').textContent=t; $('count').classList.remove('hide'); beep(i<3?500:1200,i<3?.2:.6); },i*1000));
   setTimeout(()=>$('count').classList.add('hide'),3600);
 }
 function render(old){
-  if(practice!=='drone' && meReady && S.phase!=='menu') startAI();
+  if(practice!=='drone' && practice!=='level' && meReady && S.phase!=='menu') startAI();
   const mine=S.p[me];
   if(S.phase==='play' && old.phase!=='play'){ nades=2; mines=1; meds=1; mineUntil=0; drop=null; nextDrop=Date.now()+8000; ammo=0; reserve=300; setGun(gun); countdown(); }
   else if(mine && old.p[me] && mine.hp<old.p[me].hp){ beep(200,.3); buzz(200); blink('flash',.5); pop('−'+(old.p[me].hp-mine.hp)+' DAMAGE',true); }
@@ -596,7 +625,9 @@ function render(old){
   } else {
     const winner=S.p.findIndex(q=>q&&q.hp>0), over=S.phase==='over', won=winner>=0&&teamOf(winner)===teamOf(me);
     $('endTitle').textContent = over&&won ? (S.mode==='solo'?'🏆 आप Winner!':'🏆 आपकी team जीती!') : mine.hp===0 ? '💀 आप मारे गए' : 'Game खत्म';
-    $('endText').textContent = (!over ? 'बाकी खिलाड़ी अभी खेल रहे हैं' : practice==='drone'?(won?'आपने BOSS DRONE को गिरा दिया!':'Drones जीत गए, फिर कोशिश करो')+' · Drone '+downed+'/'+GOAL:solo ? 'Practice पूरी!' : winner>=0 ? (S.mode==='solo'?'Winner: '+P[winner][0]:won?'शानदार!':'दूसरी team जीती') : '')+' · आपके kills: '+(mine.k||0)+' · damage: '+(mine.d||0);
+    $('again').textContent = practice==='level'?(won?'अगला Level ▶':'फिर कोशिश करो'):'दोबारा खेलो';
+    if(over&&practice==='level'&&won) lvWon();
+    $('endText').textContent = practice==='level'?(won?'Level '+level+' पूरा!':'Level '+level+' बाकी है')+' · आपके kills: '+(mine.k||0)+' · damage: '+(mine.d||0) : (!over ? 'बाकी खिलाड़ी अभी खेल रहे हैं' : practice==='drone'?(won?'आपने BOSS DRONE को गिरा दिया!':'Drones जीत गए, फिर कोशिश करो')+' · Drone '+downed+'/'+GOAL:solo ? 'Practice पूरी!' : winner>=0 ? (S.mode==='solo'?'Winner: '+P[winner][0]:won?'शानदार!':'दूसरी team जीती') : '')+' · आपके kills: '+(mine.k||0)+' · damage: '+(mine.d||0);
     $('again').classList.toggle('hide', !(over&&host));
     show('end'); playUI(false);
   }
@@ -631,6 +662,7 @@ function damage(target,dmg){
 function explode(list,dmg,label){
   blink('boom',1); play(8); addFx('ex',BOOM,600); buzz(400);
   if(!alive()) return;
+  if(practice==='level'){ foes.filter(f=>f.dist<=RANGE && Math.abs(turn(f.az-look().yaw))<50).forEach(f=>hurtFoe(f,dmg)); return; }
   if(practice==='drone'){ [...drones].forEach(d=>hurtDrone(d,dmg)); return; }
   if(practice==='person'){ list.forEach(p=>{ if(p.track){ const n=hurtTrack(p.track,dmg); if(n) pop('−'+n+' DAMAGE'); } }); return; }
   const t=[...new Set(list.map(who).filter(i=>i>=0))];
@@ -649,6 +681,16 @@ function shoot(){
     lastFx=lastShot; gunSound(gun); projectile(gun);
     $('gun').classList.remove('kick'); void $('gun').getBoundingClientRect(); $('gun').classList.add('kick');
     const f=document.getElementById('flame'); if(f){ f.style.opacity=1; setTimeout(()=>f.style.opacity=0,50); }
+  }
+  if(practice==='level'){
+    const f=lvAim();
+    if(!f){ if(fxNow||G.n==='Rocket') msg('Miss'); return; }
+    if(f.dist>RANGE){ if(fxNow||G.n==='Rocket') msg('दूर है! आगे बढ़ो ⬆'); return; }
+    const head=f.kind==='soldier' && f.sy-$('play').offsetHeight/2>f.h*.22, dmg=head?Math.round(G.dmg*2.5):G.dmg;
+    if(G.n==='Rocket') return void setTimeout(()=>{ if(!alive()) return; addFx('ex',BOOM,600); play(8); buzz(200); hurtFoe(f,dmg); },450);
+    if(head && fxNow){ msg('🎯 HEADSHOT!'); beep(1800,.1); }
+    if(fxNow) addFx('hitfx','<svg viewBox="0 0 100 100">'+star(8,45,15,head?'#ff1744':'#ffea00')+'</svg>',200);
+    hurtFoe(f,dmg); return;
   }
   if(G.n==='Rocket'){   // rocket पहुँचने पर धमाका
     const d=practice==='drone'?droneAt():null, person=practice==='drone'?null:aimedPerson();
@@ -696,10 +738,11 @@ for(const id of ['fire','fire2']){
 
 // Settings: button अपनी जगह पर खींचो
 let editing=false, drag=null;
-const PADS=['fire','fire2','scopeB','reload','nade','mine','med','gunB'];
+const PADS=['fire','fire2','scopeB','reload','nade','mine','med','gunB','fwd','back'];
 const opts={op:90,sens:100,vol:90,smooth:true,lang:'hi'};
 try{ Object.assign(opts,JSON.parse(localStorage.getItem('opts'))||{}); }catch(e){}
 const EN=[
+ ['दूर है! आगे बढ़ो ⬆','Too far! Move forward ⬆'],['आगे बढ़ो ⬆','move forward ⬆'],['अगला Level ▶','Next level ▶'],['फिर कोशिश करो','Try again'],['बाकी है','not cleared'],['बड़ा BOSS','BIG BOSS'],['महा BOSS','MEGA BOSS'],['Button का size','Button size'],['Button चालू','Button on'],['आगे ⬆','Forward ⬆'],['पीछे ⬇','Back ⬇'],['⬆⬇ से या चलकर आगे-पीछे जाओ · Phone घुमाकर 360° देखो · चलते समय आसपास ध्यान रखें','Move with ⬆⬇ or by walking · Turn your phone for 360° · Watch your surroundings'],
  ['आपने BOSS DRONE को गिरा दिया!','You brought down the BOSS DRONE!'],['Drones जीत गए, फिर कोशिश करो','The drones won, try again'],
  ['Button को खींचकर अपनी जगह रखो','Drag buttons where you want them'],['बटन की रोशनी','Button brightness'],['कोई button दबाओ','Tap a button'],['दायाँ','right'],['बायाँ','left'],['Gun बदलो','Change gun'],['बाहर','Exit'],['Lag कम करो','Reduce lag'],['आवाज़','Volume'],
  ['जगह नहीं है, code गलत है, या game शुरू हो चुका है','Room full, wrong code, or game already started'],['Host से connection टूट गया। दोबारा join करो।','Lost connection to host. Join again.'],
@@ -742,21 +785,26 @@ function place(){
     Object.assign(e.style, p?{left:p[0]+'%',top:p[1]+'%',right:'auto',bottom:'auto'}:{left:'',top:'',right:'',bottom:''});
   }
 }
-const NAMES={fire:'FIRE दायाँ',fire2:'FIRE बायाँ',scopeB:'SCOPE',reload:'RELOAD',nade:'Grenade',mine:'Mine',med:'Health',gunB:'Gun बदलो',set:'Settings',quit:'बाहर ✖'};
+const NAMES={fire:'FIRE दायाँ',fire2:'FIRE बायाँ',scopeB:'SCOPE',reload:'RELOAD',nade:'Grenade',mine:'Mine',med:'Health',gunB:'Gun बदलो',set:'Settings',quit:'बाहर ✖',fwd:'आगे ⬆',back:'पीछे ⬇'};
 let picked=null;
-function paintBtns(){ for(const id in NAMES) $(id).style.opacity=opts.btn&&opts.btn[id]?opts.btn[id]/100:''; }
+function paintBtns(){ for(const id in NAMES){ const e=$(id); e.style.opacity=opts.btn&&opts.btn[id]?opts.btn[id]/100:''; e.style.scale=opts.size&&opts.size[id]?opts.size[id]/100:''; e.classList.toggle('off',!!(opts.off&&opts.off[id])); } }
 function pick(id){
   picked=id;
   for(const k in NAMES) $(k).classList.toggle('sel',k===id);
   $('pickName').textContent=id?NAMES[id]:'कोई button दबाओ'; $('pickOp').disabled=!id;
   const v=id?(opts.btn&&opts.btn[id])||opts.op:100;
   $('pickOp').value=v; $('pickVal').textContent=id?v+'%':'-';
+  const z=id&&opts.size&&opts.size[id]||100;
+  $('pickSize').disabled=!id; $('pickSize').value=z; $('pickSz').textContent=id?z+'%':'-';
+  $('pickOn').disabled=!id||id==='set'||id==='quit'; $('pickOn').checked=!(id&&opts.off&&opts.off[id]);
 }
+$('pickSize').oninput=()=>{ if(!picked) return; opts.size=Object.assign({},opts.size,{[picked]:+$('pickSize').value}); $('pickSz').textContent=$('pickSize').value+'%'; paintBtns(); applyOpts(); };
+$('pickOn').onchange=()=>{ if(!picked) return; opts.off=Object.assign({},opts.off,{[picked]:!$('pickOn').checked}); paintBtns(); applyOpts(); };
 $('pickOp').oninput=()=>{ if(!picked) return; opts.btn=Object.assign({},opts.btn,{[picked]:+$('pickOp').value}); $('pickVal').textContent=$('pickOp').value+'%'; paintBtns(); applyOpts(); };
 function setEdit(v){ pick(null); editing=v; drag=null; stopFire(); $('play').classList.toggle('edit',v); $('setBar').classList.toggle('hide',!v); $('guns').classList.add('hide'); }
 $('set').onclick = () => setEdit(!editing);
 $('doneB').onclick = () => { setEdit(false); try{ localStorage.setItem('layout',JSON.stringify(layout)); }catch(e){} };
-$('resetB').onclick = () => { delete opts.btn; paintBtns(); applyOpts(); pick(null); layout={}; place(); try{ localStorage.removeItem('layout'); }catch(e){} };
+$('resetB').onclick = () => { delete opts.btn; delete opts.size; delete opts.off; paintBtns(); applyOpts(); pick(null); layout={}; place(); try{ localStorage.removeItem('layout'); }catch(e){} };
 $('play').addEventListener('pointerdown',e=>{ if(editing && NAMES[e.target.id]) pick(e.target.id);
   if(editing && PADS.includes(e.target.id)){ drag=e.target; drag.setPointerCapture(e.pointerId); } });
 $('play').addEventListener('pointermove',e=>{
@@ -838,6 +886,7 @@ function motion(){
 const wrap=v=>v>170?v-240:v<-70?v+240:v;
 setInterval(()=>{
   if(S.phase!=='play' || !alive()){ prev=null; clearDrones(); $('item').classList.add('hide'); return; }
+  if(practice==='level'){ $('item').classList.add('hide'); return; }
   const need=practice==='drone'||!!drop;
   if(!need) prev=null;
   const [dx,dy]=need?motion():[0,0];
@@ -983,11 +1032,193 @@ function leave(){
   conns=[]; if(peer){ peer.destroy(); peer=null; }
   host=false; solo=false; practice=''; busy=false; me=0; mineUntil=0; drop=null;
   Object.keys(pending).forEach(k=>delete pending[k]);
-  stopFire(); setEdit(false); playUI(false); clearDrones(); lock(false); $('code').value=''; status(''); show('menu');
+  stopFire(); setEdit(false); playUI(false); clearDrones(); clearFoes(); practice=''; $('play').classList.remove('lv','danger'); $('wave').innerHTML=$('wave')._html=''; lock(false); $('code').value=''; status(''); show('menu');
 }
 $('leave').onclick = $('home').onclick = leave;
+
+// ===== LEVELS: 360° दुनिया =====
+const RANGE=40, FOV=65;
+let level=1, best=1, lvPage=0, foes=[], goal=null, got=null, bossQ=[], walk=0, pos={x:0,z:0}, incoming=[], lvTick=0;
+try{ best=Math.max(1,+localStorage.getItem('level')||1); }catch(e){}
+const turn=a=>((a%360)+540)%360-180;
+// phone का gyro: कैमरा किस दिशा में है
+let gyro=null, drag2={yaw:0,pitch:0}, finger=null;
+window.addEventListener('deviceorientation',e=>{
+  if(e.beta===null || e.alpha===null) return;
+  const d=Math.PI/180, sA=Math.sin(e.alpha*d), cA=Math.cos(e.alpha*d), sB=Math.sin(e.beta*d), cB=Math.cos(e.beta*d), sG=Math.sin(e.gamma*d), cG=Math.cos(e.gamma*d);
+  const x=-cA*sG-sA*sB*cG, y=-sA*sG+cA*sB*cG, z=-cB*cG;
+  gyro={yaw:Math.atan2(x,y)/d, pitch:Math.asin(Math.max(-1,Math.min(1,z)))/d};
+});
+const look=()=>({yaw:(gyro?gyro.yaw:0)+drag2.yaw, pitch:Math.max(-60,Math.min(60,(gyro?gyro.pitch:0)+drag2.pitch))});
+// उंगली खींचकर भी घूम सकते हैं
+$('play').addEventListener('pointerdown',e=>{ if(practice==='level' && !editing && !e.target.closest('button,#guns,#setBar')) finger=[e.pointerId,...toPlay(e.clientX,e.clientY)]; });
+$('play').addEventListener('pointermove',e=>{
+  if(!finger || e.pointerId!==finger[0]) return;
+  const [x,y]=toPlay(e.clientX,e.clientY), k=FOV/$('play').offsetWidth*opts.sens/100;
+  drag2.yaw-=(x-finger[1])*k; drag2.pitch=Math.max(-50,Math.min(50,drag2.pitch+(y-finger[2])*k));
+  finger=[finger[0],x,y];
+});
+window.addEventListener('pointerup',e=>{ if(finger&&e.pointerId===finger[0]) finger=null; });
+// आगे / पीछे
+for(const [id,v] of [['fwd',1],['back',-1]]){
+  $(id).onpointerdown=e=>{ if(editing) return; e.target.setPointerCapture(e.pointerId); walk=v; };
+  $(id).onpointerup=$(id).onpointercancel=()=>walk=0;
+}
+function go(m){ const a=look().yaw*Math.PI/180; pos.x+=Math.sin(a)*m; pos.z+=Math.cos(a)*m; }
+// असली कदम: phone के झटके से
+let lastStep=0, high=false;
+window.addEventListener('devicemotion',e=>{
+  const a=e.accelerationIncludingGravity; if(!a || practice!=='level' || !alive() || editing) return;
+  const m=Math.hypot(a.x||0,a.y||0,a.z||0);
+  if(!high && m>12.3 && Date.now()-lastStep>350){ high=true; lastStep=Date.now(); go(1.5); }
+  if(m<10.3) high=false;
+});
+
+function plan(n){
+  const boss=n%5===0, mult=1+.25*Math.floor((n-1)/20), tier=boss?((n/5-1)%4)+1:0;
+  const list=tier===4?[1,2,3]:tier?[tier]:[];
+  return {s:Math.min(20,4+Math.ceil(n*.8)), d:Math.min(15,1+Math.ceil(n*.6)), mult, bosses:list};
+}
+const BOSSES={1:{hp:600,size:7,name:'BOSS'},2:{hp:1000,size:9,name:'बड़ा BOSS'},3:{hp:1500,size:12,name:'महा BOSS'}};
+const SOLDIER=()=>'<svg viewBox="12 6 56 82">'+man(40,'#8e1c1c')+'<circle cx="35" cy="20" r="2"/><circle cx="45" cy="20" r="2"/>'+RC(14,46,30,5,K)+'</svg>';
+function clearFoes(){ foes.forEach(f=>f.el.remove()); foes=[]; incoming.forEach(i=>i.el.remove()); incoming=[]; walk=0; }
+function addFoe(kind,tier){
+  const first=got.s+got.d===0 && foes.length<2;
+  const az=look().yaw+(first?(Math.random()*60-30):kind==='boss'?(Math.random()*90-45):(Math.random()*360-180));
+  const dist=kind==='boss'?100:kind==='soldier'?14+Math.random()*26:12+Math.random()*20;
+  const B=BOSSES[tier];
+  const hp=kind==='boss'?Math.round(B.hp*goal.mult):kind==='soldier'?36:24;
+  const el=document.createElement('div'); el.className='foe '+(kind==='drone'?'drone2':kind);
+  el.innerHTML=(kind==='soldier'?SOLDIER():kind==='boss'?BIG:DRONE)+'<div class="bar"><i style="width:100%"></i></div><small></small>';
+  $('play').appendChild(el);
+  const a=az*Math.PI/180;
+  foes.push({el,kind,tier,hp,max:hp,size:kind==='boss'?B.size:kind==='soldier'?1.8:1.5,x:pos.x+Math.sin(a)*dist,z:pos.z+Math.cos(a)*dist,
+    elev:kind==='soldier'?0:kind==='boss'?8:6+Math.random()*14,t:Math.random()*9,dist,az,next:Date.now()+4500+Math.random()*3000});
+}
+function lvStart(){
+  clearFoes();
+  $('play').classList.toggle('lv',practice==='level');
+  if(practice!=='level') return;
+  goal=plan(level); got={s:0,d:0}; bossQ=[...goal.bosses]; pos={x:0,z:0}; drag2={yaw:0,pitch:0};
+  nextDrop=Infinity; drop=null; meds=2;
+  addFx('banner','LEVEL '+level+' · 🪖'+goal.s+' 🛸'+goal.d+(bossQ.length?' ☠️':''),3000);
+}
+function nextBoss(){
+  const t=bossQ.shift();
+  addFx('banner','⚠️ '+BOSSES[t].name+'!',2500); $('play').classList.add('danger');
+  [0,450,900].forEach(d=>setTimeout(()=>beep(900,.4),d)); buzz([300,150,300]);
+  reserve+=240; meds++; gear();
+  addFoe('boss',t);
+  if(t>=2) for(let i=0;i<(t===2?3:2);i++) addFoe('drone');
+  if(t===3) for(let i=0;i<2;i++) addFoe('soldier');
+}
+function lvAim(){
+  const W=$('play').offsetWidth/2, H=$('play').offsetHeight/2;
+  return foes.filter(f=>f.on && Math.abs(f.sx-W)<Math.max(f.w/2,24) && Math.abs(f.sy-H)<Math.max(f.h/2,28)).sort((a,b)=>a.dist-b.dist)[0];
+}
+function hurtFoe(f,dmg){
+  if(!foes.includes(f) || !alive()) return;
+  const real=Math.min(f.hp,dmg); f.hp-=real; pop('−'+real+' DAMAGE'); buzz(20);
+  f.el.classList.add('hurt'); setTimeout(()=>f.el.classList.remove('hurt'),70);
+  f.el.querySelector('.bar i').style.width=f.hp/f.max*100+'%';
+  const down=f.hp<=0;
+  if(down){
+    f.el.remove(); foes=foes.filter(x=>x!==f);
+    addFx('ex',BOOM,600); const e=$('play').lastElementChild; if(e&&e.style){ e.style.left=f.sx+'px'; e.style.top=f.sy+'px'; }
+    play(f.kind==='boss'?10:8);
+    if(f.kind==='soldier') got.s++; else if(f.kind==='drone') got.d++;
+    reserve+=20; if((got.s+got.d)%6===0 && got.s+got.d) meds++; gear();
+    if(f.kind==='boss') $('play').classList.remove('danger');
+  }
+  const win=down && got.s>=goal.s && got.d>=goal.d && !bossQ.length && !foes.some(x=>x.kind==='boss');
+  update(()=>{ const q=S.p[me]; q.d=(q.d||0)+real; if(down) q.k=(q.k||0)+1; if(win) S.p[1].hp=0; });
+}
+function enemyFire(f){
+  f.el.classList.add('shoot'); setTimeout(()=>f.el.classList.remove('shoot'),150);
+  beep(f.kind==='boss'?250:600,.15);
+  const el=document.createElement('div'); el.className='from'; $('play').appendChild(el);
+  const mark={el,az:f.az,until:Date.now()+1300}; incoming.push(mark);
+  setTimeout(()=>{
+    if(practice!=='level' || !alive() || editing || !foes.includes(f) || Math.random()>.7) return;
+    const dmg=f.kind==='boss'?5+f.tier*2:Math.min(6,3+Math.floor(level/8));
+    update(()=>{ const q=S.p[me]; q.hp=Math.max(0,q.hp-dmg); });
+  },600);
+}
+function radar(yaw){
+  const c=$('radar').getContext&&$('radar').getContext('2d'); if(!c) return;
+  c.clearRect(0,0,208,208);
+  const dot=(x,y,r,col)=>{ c.beginPath(); c.arc(x,y,r,0,7); c.fillStyle=col; c.fill(); };
+  dot(104,104,102,'#001b10cc');
+  c.strokeStyle='#00e67688'; c.lineWidth=2;
+  for(const r of [50,100]){ c.beginPath(); c.arc(104,104,r,0,7); c.stroke(); }
+  c.beginPath(); c.moveTo(104,104); c.arc(104,104,100,(-90-FOV/2)*Math.PI/180,(-90+FOV/2)*Math.PI/180); c.fillStyle='#00e67633'; c.fill();
+  for(const i of incoming){
+    const a=turn(i.az-yaw)*Math.PI/180;
+    c.beginPath(); c.moveTo(104,104); c.lineTo(104+Math.sin(a)*100,104-Math.cos(a)*100); c.strokeStyle='#ff1744'; c.lineWidth=6; c.stroke();
+  }
+  for(const f of foes){
+    const a=turn(f.az-yaw)*Math.PI/180, r=Math.min(96,f.dist*1.6);
+    dot(104+Math.sin(a)*r,104-Math.cos(a)*r,f.kind==='boss'?13:7,f.kind==='boss'?'#d500f9':f.kind==='drone'?'#ff9100':'#ff1744');
+  }
+  dot(104,104,7,'#fff');
+}
+setInterval(()=>{
+  if(practice!=='level') return;
+  if(!alive()){ clearFoes(); return; }
+  const now=Date.now(), dt=.05, L=look();
+  if(walk && !editing) go(walk*7*dt);
+  if(now>readyAt){
+    const count=k=>foes.filter(f=>f.kind===k).length, fighting=goal.bosses.length && got.s>=goal.s && got.d>=goal.d;
+    if(!foes.some(f=>f.kind==='boss')){
+      if(count('soldier')<Math.min(3,2+Math.floor(level/8),goal.s-got.s)) addFoe('soldier');
+      if(count('drone')<Math.min(3,1+Math.floor(level/4),goal.d-got.d)) addFoe('drone');
+      if(fighting && bossQ.length && !foes.length) nextBoss();
+    }
+  }
+  if(!ammo && !reserve){ reserve=90; reload(); }
+  const W=$('play').offsetWidth, H=$('play').offsetHeight, zoom=scoped?GUNS[gun].zoom:1, K2=W/2/Math.tan(FOV/2*Math.PI/180)*zoom;
+  for(const f of [...foes]){
+    let dx=f.x-pos.x, dz=f.z-pos.z, dist=Math.hypot(dx,dz)||1;
+    // दुश्मन धीरे-धीरे पास आता है
+    const stop=f.kind==='boss'?22:9, speed=f.kind==='boss'?1.5:1;
+    if(!editing && now>readyAt && dist>stop){ f.x-=dx/dist*speed*dt; f.z-=dz/dist*speed*dt; }
+    else if(dist<5){ f.x=pos.x+dx/dist*5; f.z=pos.z+dz/dist*5; }
+    dx=f.x-pos.x; dz=f.z-pos.z; f.dist=Math.max(1,Math.hypot(dx,dz)); f.t+=dt;
+    f.az=Math.atan2(dx,dz)*180/Math.PI + (f.kind==='soldier'?0:Math.sin(f.t*1.3)*4);
+    const az=turn(f.az-L.yaw), el=f.elev-L.pitch, rad=Math.PI/180;
+    const base=W/2/Math.tan(FOV/2*rad), wide=f.kind==='soldier'?.68:1.65;
+    const h=Math.max(f.kind==='boss'?54:36,Math.min(f.kind==='boss'?230:200,base*f.size*(f.kind==='soldier'?1:.6)/f.dist))*zoom;
+    f.h=h; f.w=h*wide; f.sx=W/2+Math.tan(az*rad)*K2; f.sy=H/2-Math.tan(el*rad)*K2;
+    f.on=Math.abs(az)<60 && Math.abs(el)<60 && f.sx>-f.w/2 && f.sx<W+f.w/2;
+    f.el.style.display=f.on?'':'none';
+    if(f.on){ Object.assign(f.el.style,{left:f.sx+'px',top:f.sy+'px',width:f.w+'px',height:f.h+'px'}); f.el.lastChild.textContent=Math.round(f.dist)+'m'+(f.kind==='boss'?' · '+f.hp:''); }
+    if(!editing && now>readyAt && now>f.next){
+      f.next=now+(f.kind==='boss'?2200:Math.max(2800,5200-level*80)+Math.random()*3000);
+      if(f.dist<=RANGE) enemyFire(f);
+    }
+  }
+  incoming=incoming.filter(i=>{ if(now>i.until){ i.el.remove(); return false; } i.el.style.transform='rotate('+turn(i.az-L.yaw)+'deg)'; return true; });
+  const boss=foes.find(f=>f.kind==='boss');
+  const html=boss?'☠️ '+BOSSES[boss.tier].name+' '+boss.hp+(boss.dist>RANGE?' · आगे बढ़ो ⬆':'')+'<div class="bar"><i style="width:'+boss.hp/boss.max*100+'%"></i></div>':'LEVEL '+level+' · 🪖 '+Math.min(got.s,goal.s)+'/'+goal.s+' · 🛸 '+Math.min(got.d,goal.d)+'/'+goal.d;
+  if($('wave')._html!==html) $('wave').innerHTML=$('wave')._html=html;
+  if(++lvTick%2===0) radar(L.yaw);
+},50);
+function lvWon(){ if(level+1>best){ best=level+1; try{ localStorage.setItem('level',best); }catch(e){} } }
+function lvList(){
+  const start=lvPage*20;
+  $('lvGrid').innerHTML=[...Array(20)].map((_,i)=>{ const n=start+i+1; return '<button data-n="'+n+'" class="'+(n===best?'now ':'')+(n%5===0?'boss':'')+'"'+(n>best?' disabled':'')+'>'+(n>best?'🔒':n%5===0?'☠️':'')+n+'</button>'; }).join('');
+  $('lvPrev').disabled=!lvPage; $('lvNext').disabled=start+20>=best;
+}
+$('lvOpen').onclick=()=>{ status(''); lvPage=Math.floor((best-1)/20); lvList(); show('levels'); beep(700,.08); };
+$('lvPrev').onclick=()=>{ lvPage--; lvList(); }; $('lvNext').onclick=()=>{ lvPage++; lvList(); };
+$('lvGrid').onclick=async e=>{
+  const b=e.target.closest('[data-n]'); if(!b||b.disabled) return;
+  level=+b.dataset.n;
+  try{ for(const E of [window.DeviceOrientationEvent,window.DeviceMotionEvent]) if(E&&E.requestPermission) await E.requestPermission(); }catch(x){}
+  practise('level');
+};
 $('quit').onclick = ()=>{ if(!editing) leave(); };
-$('again').onclick = newGame;
+$('again').onclick = ()=>{ if(practice==='level'&&S.p[0].hp>0&&S.phase==='over') level++; newGame(); };
 function deco(cls,n,set){ for(let i=0;i<n;i++){ const d=document.createElement('i'); d.className=cls; set(d,i); $(cls==='conf'?'end':'menu').appendChild(d); } }
 deco('fx',16,(d,i)=>{ d.style.left=(i*6+3)+'%'; d.style.animationDelay=(i%7)*.6+'s'; });
 deco('tracer',5,(d,i)=>{ d.style.top=(10+i*20)+'%'; d.style.animationDelay=i*.7+'s'; });
