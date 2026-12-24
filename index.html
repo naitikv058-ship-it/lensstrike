@@ -204,7 +204,7 @@ h1{animation:glow 1.5s ease-in-out infinite alternate}
   <button class="big" data-go="modes">▶ PLAY</button>
   <div class="row"><button data-go="joinP" style="background:#1565c0">🔗 Join</button><button data-go="prac" style="background:#37474f">🎯 Practice</button></div>
   <button data-go="settings" style="background:#263238;max-width:420px">⚙️ Settings · Language</button>
-  <small id="ver">Version 15</small>
+  <small id="ver">Version 16</small>
   <p id="status"></p>
 </div>
 <div class="screen page hide" id="modes">
@@ -1009,6 +1009,11 @@ document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{ status(''); sh
 
 
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+// Chrome में: पहले tap पर full screen और landscape (APK में ज़रूरत नहीं)
+if(typeof location!=='undefined' && location.hostname!=='lightwar.local') document.addEventListener('click',async()=>{
+  if(document.fullscreenElement || !matchMedia('(pointer:coarse)').matches) return;
+  try{ await document.documentElement.requestFullscreen({navigationUI:'hide'}); await screen.orientation.lock('landscape'); }catch(e){}
+},true);
 </script>
 </body>
 </html>
