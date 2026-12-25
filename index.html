@@ -194,6 +194,8 @@ h1{animation:glow 1.5s ease-in-out infinite alternate}
 #lvGrid button.now{background:#c62828;outline:2px solid #ffd600}
 #lvGrid button.boss{border:2px solid #d500f9}
 #lvGrid button:disabled{background:#263238;opacity:.55}
+#apk{flex:1;display:flex;align-items:center;justify-content:center;background:#2e7d32;color:#fff;font-weight:700;text-decoration:none;border-radius:10px;padding:7px 10px;max-width:207px}
+#apk.hide{display:none}
 </style>
 </head>
 <body>
@@ -224,8 +226,8 @@ h1{animation:glow 1.5s ease-in-out infinite alternate}
   <svg id="show" viewBox="0 0 200 100"></svg>
   <div class="row"><button class="big" data-go="modes">▶ PLAY</button><button class="big" id="lvOpen" style="background:#6a1b9a">🏆 LEVELS</button></div>
   <div class="row"><button data-go="joinP" style="background:#1565c0">🔗 Join</button><button data-go="prac" style="background:#37474f">🎯 Practice</button></div>
-  <button data-go="settings" style="background:#263238;max-width:420px">⚙️ Settings · Language</button>
-  <small id="ver">Version 17</small>
+  <div class="row"><button data-go="settings" style="background:#263238;max-width:420px">⚙️ Settings · Language</button><a id="apk" class="hide" href="https://github.com/naitikv058-ship-it/lensstrike/releases/latest/download/LightWar.apk">📥 App download करें</a></div>
+  <small id="ver">Version 18</small>
   <p id="status"></p>
 </div>
 <div class="screen page hide" id="modes">
@@ -742,6 +744,7 @@ const PADS=['fire','fire2','scopeB','reload','nade','mine','med','gunB','fwd','b
 const opts={op:90,sens:100,vol:90,smooth:true,lang:'hi'};
 try{ Object.assign(opts,JSON.parse(localStorage.getItem('opts'))||{}); }catch(e){}
 const EN=[
+ ['📥 App download करें','📥 Download app'],
  ['दूर है! आगे बढ़ो ⬆','Too far! Move forward ⬆'],['आगे बढ़ो ⬆','move forward ⬆'],['अगला Level ▶','Next level ▶'],['फिर कोशिश करो','Try again'],['बाकी है','not cleared'],['बड़ा BOSS','BIG BOSS'],['महा BOSS','MEGA BOSS'],['Button का size','Button size'],['Button चालू','Button on'],['आगे ⬆','Forward ⬆'],['पीछे ⬇','Back ⬇'],['⬆⬇ से या चलकर आगे-पीछे जाओ · Phone घुमाकर 360° देखो · चलते समय आसपास ध्यान रखें','Move with ⬆⬇ or by walking · Turn your phone for 360° · Watch your surroundings'],
  ['आपने BOSS DRONE को गिरा दिया!','You brought down the BOSS DRONE!'],['Drones जीत गए, फिर कोशिश करो','The drones won, try again'],
  ['Button को खींचकर अपनी जगह रखो','Drag buttons where you want them'],['बटन की रोशनी','Button brightness'],['कोई button दबाओ','Tap a button'],['दायाँ','right'],['बायाँ','left'],['Gun बदलो','Change gun'],['बाहर','Exit'],['Lag कम करो','Reduce lag'],['आवाज़','Volume'],
@@ -1240,6 +1243,8 @@ document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{ status(''); sh
 
 
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+// Download button सिर्फ़ Android के browser में (APK और iPhone में नहीं)
+if(typeof location!=='undefined' && location.hostname!=='lightwar.local' && /Android/i.test(navigator.userAgent)) $('apk').classList.remove('hide');
 // Chrome में: पहले tap पर full screen और landscape (APK में ज़रूरत नहीं)
 if(typeof location!=='undefined' && location.hostname!=='lightwar.local') document.addEventListener('click',async()=>{
   if(document.fullscreenElement || !matchMedia('(pointer:coarse)').matches) return;
