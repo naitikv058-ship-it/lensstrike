@@ -1,1 +1,1 @@
-#lenstick
+#lensStick
