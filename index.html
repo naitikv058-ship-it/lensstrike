@@ -234,8 +234,6 @@ h1{animation:glow 1.5s ease-in-out infinite alternate}
 #carousel{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;flex:1;min-height:0}
 .arrow{width:54px!important;height:74px;font-size:40px;padding:0;background:#263238cc;border:2px solid #fff5}
 #stage{position:relative;width:min(380px,60%);height:100%;max-height:170px;perspective:700px;touch-action:none}
-#gun3d{position:absolute;left:8%;width:84%;top:50%;aspect-ratio:2/1;margin-top:-21%;transform-style:preserve-3d}
-#gun3d svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 #floor{position:absolute;left:12%;right:12%;bottom:2px;height:20px;border-radius:50%;border:2px solid #00e5ff;box-shadow:0 0 18px #00e5ff,inset 0 0 14px #00e5ff}
 #ginfo{font-size:13px;display:flex;gap:14px;align-items:center;justify-content:center}
 #ginfo h3{margin:0;font-size:20px;color:#ffd600}
@@ -275,6 +273,48 @@ h1{animation:glow 1.5s ease-in-out infinite alternate}
 #pin{position:absolute;top:50%;left:50%;margin:-138px 0 0 -12px;font-size:28px;line-height:24px;color:#fff;text-shadow:0 0 6px #000;z-index:2}
 #spinGo{max-width:240px;background:linear-gradient(#ffca28,#e65100);font-size:19px;padding:8px}
 #store{gap:3px;padding:6px 10px}.tiles button{padding:3px 2px}.tiles b{font-size:17px}#missions div{padding:2px 8px}.bolts{padding:2px 8px}
+.back{top:auto!important;bottom:10px;left:12px;z-index:6}
+.act .back,.bottom .back{position:static!important;flex:none!important;width:auto!important;font-size:14px}
+.screen .top .side{width:96px;flex:none;text-align:right}
+.bottom{display:flex;align-items:center;gap:12px;width:100%;flex:none}.bottom small{flex:1;text-align:center;padding-right:80px}
+#menu #misMenu{right:170px;width:44px;padding:0;background:#00695ccc}
+#boltChip{background:linear-gradient(#29b6f6,#01579b)!important;font-size:16px;text-align:center!important;padding:8px 6px!important}
+#store{justify-content:space-between;padding:8px 10px;gap:6px;overflow:hidden;background:radial-gradient(circle at 50% 40%,#3a2462,#0b0f14 75%)}
+#store .tiles{flex:1;min-height:0;align-items:stretch;gap:8px;padding:4px 0}
+#store .tiles button{position:relative;justify-content:space-evenly;border-radius:18px;border:2px solid var(--c);background:linear-gradient(160deg,#ffffff26,#0000 40%),linear-gradient(#1b2331,#0a0d14);box-shadow:0 0 14px -4px var(--c),0 5px 0 #0008;font-size:13px;padding:4px}
+#store .tiles svg{width:100%;height:42%;max-height:110px;filter:drop-shadow(0 0 10px var(--c))}
+#store .tiles .price{background:linear-gradient(#ffca28,#e65100);color:#fff;border-radius:20px;padding:3px 12px}
+#store .tiles em{position:absolute;top:4px;right:6px;background:var(--c);color:#000;font-style:normal;font-weight:900;border-radius:10px;padding:0 7px;font-size:12px}
+#mis{justify-content:space-between;padding:8px 10px;background:radial-gradient(circle at 50% 40%,#0d4a44,#0b0f14 75%)}
+#missions{flex:1;display:flex;flex-direction:column;justify-content:center;gap:10px;width:min(560px,100%)}
+#missions div{display:grid;grid-template-columns:44px 1fr auto;gap:2px 10px;align-items:center;background:#0008;border:2px solid #26a69a;border-radius:14px;padding:8px 14px;text-align:left}
+#missions div.done{border-color:#7cfc00;background:#1b5e2088}
+#missions b{grid-row:span 2;font-size:30px}#missions i{grid-column:2/4;height:8px;background:#0009;border-radius:6px;overflow:hidden}
+#missions i u{display:block;height:100%;background:linear-gradient(90deg,#1de9b6,#c6ff00)}#missions span+span{color:#ffd600;font-weight:700}
+#shop{gap:3px;padding:6px 0}
+#stage{max-height:none;width:min(420px,66%)}
+#gun3d{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+#floor{bottom:0}
+#skins{display:flex;gap:6px;flex:none;justify-content:center;width:100%}
+#skins button{width:88px;padding:2px;font-size:10px;line-height:1.2;background:#0007;border:2px solid #546e7a;display:flex;flex-direction:column;align-items:center;margin:0}
+#skins button.on{border-color:#7cfc00;box-shadow:0 0 8px #7cfc00}#skins button.try{border-color:#40c4ff}
+#skins svg{width:60px;height:22px}#skins span{color:#ffd600}
+#shopNote{min-height:14px;font-size:11px}
+#shop .act{width:min(560px,96%)}
+#spinP{flex-direction:row;justify-content:center;align-items:center;gap:26px;padding:6px 12px;overflow:hidden;background:repeating-conic-gradient(from 0deg at 35% 50%,#2a0a4a 0 10deg,#3b0f63 0 20deg)}
+#spinP>*{margin:0!important}#spinP .back{position:absolute}
+#wheelBox{flex:none;width:auto;height:auto}
+#rim{position:relative;width:86vmin;height:86vmin;max-width:330px;max-height:330px;border-radius:50%;padding:14px;background:radial-gradient(circle,#ffb300 60%,#ff6f00 66%,#ffe082 69%,#b26a00);box-shadow:0 0 36px #ffc10799,0 8px 0 #0008}
+#rim u{position:absolute;width:9px;height:9px;margin:-4.5px;border-radius:50%;background:#fff;box-shadow:0 0 8px 2px #fff59d;animation:blinkb .5s steps(1) infinite alternate}
+#rim u:nth-of-type(2n){animation-delay:.5s}@keyframes blinkb{to{background:#ff5252;box-shadow:0 0 6px 1px #ff5252}}
+#wheel{width:100%;height:100%;border:3px solid #fff8;box-shadow:inset 0 0 30px #000a;
+ background:radial-gradient(circle,#ffffff55,#0000 45%,#0006),repeating-conic-gradient(#fff6 0 .8deg,#0000 0 45deg),conic-gradient(#ff1744 0 45deg,#2979ff 0 90deg,#00c853 0 135deg,#aa00ff 0 180deg,#ff6d00 0 225deg,#00b8d4 0 270deg,#f50057 0 315deg,#6d4c41 0)}
+#wheel b{position:absolute;inset:0;width:auto;margin:0;display:flex;flex-direction:column;align-items:center;padding-top:7%;font-size:12px;pointer-events:none}
+#wheel b em{font-style:normal;font-size:24px;line-height:1.1}
+#hub{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;background:radial-gradient(circle at 35% 30%,#fff,#ffd600 40%,#b26a00);border:3px solid #fff;box-shadow:0 0 16px #000a}
+#pin{position:absolute;left:50%;top:-4px;margin:0 0 0 -16px;border:16px solid transparent;border-top:34px solid #fff;border-bottom:0;filter:drop-shadow(0 3px 3px #000a);z-index:2;font-size:0}
+#spinSide{display:flex;flex-direction:column;align-items:center;gap:12px;width:min(240px,34vw)}#spinSide h2{margin:0;color:#ffd600;text-shadow:0 3px 0 #b71c1c}
+#spinGo{width:100%;border-radius:40px;font-size:24px;letter-spacing:4px;border:3px solid #fff8;box-shadow:0 6px 0 #0008}
 </style>
 </head>
 <body>
@@ -312,7 +352,8 @@ h1{animation:glow 1.5s ease-in-out infinite alternate}
   <a class="round hide" id="apk" aria-label="App download" href="https://github.com/naitikv058-ship-it/lensstrike/releases/latest/download/LightWar.apk">📥</a>
   <div id="coinMenu"></div>
   <button class="round" id="spinMenu" aria-label="Spin">🎡</button>
-  <small id="ver">Version 23</small>
+  <button class="round" id="misMenu" aria-label="Mission">📋</button>
+  <small id="ver">Version 24</small>
   <p id="status"></p>
 </div>
 <div class="screen page hide" id="modes">
@@ -342,31 +383,33 @@ h1{animation:glow 1.5s ease-in-out infinite alternate}
   </div>
 </div>
 <div class="screen hide" id="shop">
-  <div class="top"><button class="back" id="shopBack">⬅ Back</button><h2 id="shopTitle">🔫 GUNS</h2><button id="daily">🎁 +100</button></div>
-  <div id="carousel"><button class="arrow" id="gPrev">‹</button><div id="stage"><div id="gun3d"></div><div id="floor"></div></div><button class="arrow" id="gNext">›</button></div>
+  <div class="top"><span class="side"></span><h2 id="shopTitle">🔫 GUNS</h2><button id="daily">🎁 +100</button></div>
+  <div id="carousel"><button class="arrow" id="gPrev">‹</button><div id="stage"><div id="floor"></div><canvas id="gun3d" width="760" height="380"></canvas></div><button class="arrow" id="gNext">›</button></div>
   <div id="ginfo"></div>
+  <div id="skins"></div>
   <small id="shopNote"></small>
-  <div class="act"><button id="upBtn">⬆ Upgrade</button><button id="shopStart">▶ PLAY</button></div>
+  <div class="act"><button class="back" id="shopBack">⬅ Back</button><button id="upBtn">⬆ Upgrade</button><button id="shopStart">▶ PLAY</button></div>
   <div id="need" class="hide"><div><p id="needText"></p><button id="buy">💳 Coins खरीदें (जल्द)</button><button id="needOk">ठीक है</button></div></div>
 </div>
 <div class="screen hide" id="store">
-  <div class="top"><button class="back" id="storeBack">⬅ Back</button><h2 id="storeTitle">🛒 SHOP</h2><button id="storeSpin">🎡 Spin</button></div>
-  <div class="bolts"><span>⚡ <b>Bolt</b> से सिर्फ़ gun skins मिलती हैं · Bolt सिर्फ़ पैसे से</span><button id="buyBolt">⚡ Bolt खरीदें (जल्द)</button></div>
-  <h4>⚡ Power-ups <small>(हर match में 1-1 अपने-आप लगेगा · Levels/Practice)</small></h4>
+  <div class="top"><span class="side"></span><h2 id="storeTitle">🛒 SHOP</h2><button class="side" id="boltChip">⚡ 00 ＋</button></div>
   <div class="tiles" id="perks"></div>
-  <h4>🎨 Gun skins</h4><div class="tiles" id="skins"></div>
-  <h4>🎯 आज के mission</h4><div id="missions"></div>
-  <small id="storeNote"></small>
+  <div class="bottom"><button class="back" id="storeBack">⬅ Back</button><small id="storeNote"></small></div>
+</div>
+<div class="screen hide" id="mis">
+  <div class="top"><span class="side"></span><h2>🎯 आज के mission</h2><span class="side" id="misCoins"></span></div>
+  <div id="missions"></div>
+  <div class="bottom"><button class="back" data-go="menu">⬅ Back</button><small>रोज़ नए सिरे से शुरू होते हैं</small></div>
 </div>
 <div class="screen hide" id="spinP">
-  <div class="top"><button class="back" id="spinBack">⬅ Back</button><h2>🎡 रोज़ का free Spin</h2><span></span></div>
-  <div id="wheelBox"><i id="pin">▼</i><div id="wheel"></div></div>
-  <small id="spinNote"></small>
-  <button id="spinGo">SPIN</button>
+  <div id="wheelBox"><div id="rim"><i id="pin"></i><div id="wheel"></div><div id="hub">⚡</div></div></div>
+  <div id="spinSide"><h2>🎡 LUCKY SPIN</h2><small id="spinNote"></small><button id="spinGo">SPIN</button></div>
+  <button class="back" id="spinBack">⬅ Back</button>
 </div>
 <div class="screen hide" id="levels">
-  <div class="top"><button class="back" data-go="menu">⬅ Back</button><h2 id="lvTitle">🏆 LEVELS</h2><span class="pair"><button id="lvStore">🛒 Shop</button><button id="lvGuns">🔫 Guns</button></span></div>
+  <div class="top"><span class="side"></span><h2 id="lvTitle">🏆 LEVELS</h2><span class="pair"><button id="lvStore">🛒 Shop</button><button id="lvGuns">🔫 Guns</button></span></div>
   <div id="mapWrap"><div id="lvGrid"></div></div>
+  <button class="back" data-go="menu">⬅ Back</button>
 </div>
 <div class="screen page hide" id="prac">
   <button class="back" data-go="menu">⬅ Back</button>
@@ -634,7 +677,7 @@ function who(person){
   return best>=0&&teamOf(best)===teamOf(me)?-1:best;
 }
 
-const PAGES=['spinP','store','shop','levels','menu','modes','joinP','prac','settings','room','end'];
+const PAGES=['mis','spinP','store','shop','levels','menu','modes','joinP','prac','settings','room','end'];
 const show = id => PAGES.forEach(x=>$(x).classList.toggle('hide',x!==id));
 const playUI = v => { $('play').classList.toggle('hide',!v); if(!v) setScope(false); else setTimeout(aimGun,0); };
 const dot = i => '<span class="dot" style="background:'+P[i][1]+'"></span>';
@@ -873,6 +916,7 @@ const PADS=['fire','fire2','scopeB','reload','nade','mine','med','fwd','back'];
 const opts={op:90,sens:100,vol:90,smooth:true,lang:'hi'};
 try{ Object.assign(opts,JSON.parse(localStorage.getItem('opts'))||{}); }catch(e){}
 const EN=[
+ ['रोज़ नए सिरे से शुरू होते हैं','They restart every day'],['Power-ups अगले match में अपने-आप लगेंगे','Power-ups are used automatically in the next match'],['झलक:','Preview:'],['लेने के लिए','needs'],['Bolt चाहिए (खरीद जल्द)','Bolt (buying soon)'],
  ['से सिर्फ़ gun skins मिलती हैं · Bolt सिर्फ़ पैसे से','is only for gun skins · Bolt only with money'],['⚡ Bolt खरीदें (जल्द)','⚡ Buy Bolt (soon)'],['रोज़ का free Spin','Daily free Spin'],['आज का spin हो गया, कल फिर आना','Today\'s spin is used, come back tomorrow'],['हर दिन 1 spin free','1 free spin every day'],['घूम रहा है...','Spinning...'],['आपको मिला:','You got:'],['Bolt की खरीद अभी चालू नहीं है, जल्द आएगी','Buying Bolt is not available yet'],['Bolt की खरीद अभी चालू नहीं है','buying Bolt is not available yet'],
  ['(हर match में 1-1 अपने-आप लगेगा · Levels/Practice)','(one of each is used per match · Levels/Practice)'],['आज के mission','Today\'s missions'],['20 drone मारो','Destroy 20 drones'],['2 level जीतो','Win 2 levels'],['1 BOSS गिराओ','Bring down 1 BOSS'],['Mission पूरा!','Mission complete!'],['पूरा upgrade','Fully upgraded'],['पास में:','Owned:'],['ले लिया','bought'],['coins कम हैं · पैसे से खरीदना जल्द आएगा','coins short · buying with money coming soon'],
  ['🔗 दोस्त के code से Join करो','🔗 Join with a friend\'s code'],['दोस्तों के साथ','With friends'],['Map और guns','Map and guns'],['अकेले सीखो','Train alone'],['✅ यही gun लगी है · उंगली से घुमाकर देखो','✅ Equipped · swipe to rotate'],['Drone मारकर coins कमाओ','Destroy drones to earn coins'],['coins कम हैं','coins short'],['खोलें','Unlock'],['गोलियाँ','Ammo'],['ठीक है','OK'],
@@ -1391,21 +1435,58 @@ const today=()=>new Date().toDateString();
 const ORDER=GUNS.map((g,i)=>i).sort((a,b)=>PRICE[GUNS[a].n]-PRICE[GUNS[b].n]);
 let view=0, spin=-25, held=null, lastTouch=0;
 const bar=(label,v)=>'<div class="stat">'+label+'<div class="bar"><i style="width:'+Math.round(v*100)+'%"></i></div></div>';
+let preview=null;
+const faceC=document.createElement('canvas'), sideC=document.createElement('canvas'), edgeC=document.createElement('canvas');
+function build(art,skin){
+  const keep=wallet.skin; wallet.skin=skin; const body=skinned(art); wallet.skin=keep;
+  if(typeof Image==='undefined') return;
+  const img=new Image(), token=build.n=(build.n||0)+1;
+  img.onload=()=>{
+    if(token!==build.n) return;
+    for(const [c,stops] of [[faceC,[[0,'#ffffff77'],[.45,'#ffffff00'],[1,'#00000077']]],[sideC,[[0,'#b0bec5cc'],[.35,'#37474fdd'],[1,'#05070aee']]]]){
+      c.width=520; c.height=281; const x=c.getContext('2d'); x.drawImage(img,0,0,520,281);
+      x.globalCompositeOperation='source-atop';
+      const g=x.createLinearGradient(0,20,0,260); stops.forEach(([o,col])=>g.addColorStop(o,col)); x.fillStyle=g; x.fillRect(0,0,520,281);
+    }
+    // किनारे की चमकती धार
+    edgeC.width=520; edgeC.height=281; const e=edgeC.getContext('2d'); e.drawImage(img,0,0,520,281);
+    e.globalCompositeOperation='source-in'; const eg=e.createLinearGradient(0,0,520,281);
+    eg.addColorStop(0,'#ffffff'); eg.addColorStop(.5,'#00e5ff'); eg.addColorStop(1,'#ffd600'); e.fillStyle=eg; e.fillRect(0,0,520,281);
+    turnGun();
+  };
+  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -4 200 108" width="520" height="281">'+body+'</svg>');
+}
 function drawShop(){
-  const i=ORDER[view], g=GUNS[i], own=wallet.own.includes(g.n);
-  $('gun3d').innerHTML=[-9,-6,-3,0,3,6,9].map(z=>'<svg viewBox="0 0 200 100" style="transform:translateZ('+z+'px);filter:brightness('+(Math.abs(z)===9?1.15:.5)+')">'+skinned(g.art)+'</svg>').join('');
+  const i=ORDER[view], g=GUNS[i], own=wallet.own.includes(g.n), look=preview||wallet.skin;
+  build(g.art,look);
   const lv=wallet.up[g.n]||0;
   $('upBtn').classList.toggle('hide',!own);
   $('upBtn').textContent=lv>=5?'⭐ पूरा upgrade':'⬆ Lv '+(lv+1)+' · 🪙 '+upCost(g);
   $('upBtn').disabled=lv>=5;
-  $('ginfo').innerHTML='<h3>'+(own?'':'🔒 ')+g.n+'</h3>'+bar('Damage',up(g,g.d0)/120)+bar('Speed',Math.min(1,40/g.gap))+bar('गोलियाँ',up(g,g.m0)/400)+'<b>⭐'+lv+'/5</b>'+'<small>'+(view+1)+'/'+GUNS.length+'</small>';
+  $('ginfo').innerHTML='<h3>'+(own?'':'🔒 ')+g.n+'</h3>'+bar('Damage',up(g,g.d0)/120)+bar('Speed',Math.min(1,40/g.gap))+bar('गोलियाँ',up(g,g.m0)/400)+'<b>⭐'+lv+'/5</b><small>'+(view+1)+'/'+GUNS.length+'</small>';
+  $('skins').innerHTML=Object.entries(SKINS).map(([k,[n,c]])=>{ const keep=wallet.skin; wallet.skin=k; const pic=skinned(g.art); wallet.skin=keep;
+    return '<button data-s="'+k+'" class="'+(keep===k?'on':look===k?'try':'')+'"><svg viewBox="0 0 200 100">'+pic+'</svg>'+n+' <span>'+(keep===k?'✅':wallet.skins.includes(k)?'लगाओ':'⚡'+c)+'</span></button>'; }).join('');
   $('shopTitle').textContent='🔫 GUNS · 🪙 '+wallet.coins;
   $('daily').disabled=wallet.day===today();
   $('shopStart').textContent=own?'▶ PLAY · Level '+level:'🔓 खोलें · 🪙 '+PRICE[g.n];
   $('shopStart').style.background=own?'linear-gradient(#66bb6a,#1b5e20)':'linear-gradient(#ffa726,#e65100)';
-  $('shopNote').textContent=own?'✅ यही gun लगी है · उंगली से घुमाकर देखो':'Drone मारकर coins कमाओ';
+  $('shopNote').textContent=preview?'झलक: '+SKINS[preview][0]+' · लेने के लिए '+SKINS[preview][1]+' ⚡ Bolt चाहिए (खरीद जल्द)':'';
 }
-function turnGun(){ $('gun3d').style.transform='rotateX(-8deg) rotateY('+spin+'deg)'; }
+function turnGun(){
+  const cv=$('gun3d'), x=cv.getContext&&cv.getContext('2d'); if(!x||!faceC.width) return;
+  const a=spin*Math.PI/180, c=Math.cos(a), sn=Math.sin(a), sx=(c<0?-1:1)*Math.max(Math.abs(c),.07), T=24;
+  x.setTransform(1,0,0,1,0,0); x.clearRect(0,0,cv.width,cv.height);
+  // मोटाई: पीछे से आगे तक पास-पास परतें, इसलिए कहीं खोखला नहीं
+  const step=1.5, n=Math.round(2*T/step);
+  for(let k=0;k<=n;k++){
+    const z=(c<0?-1:1)*(-T+k*step);
+    x.setTransform(sx,0,0,1,cv.width/2+z*sn,cv.height/2);
+    x.shadowColor='#00e5ff'; x.shadowBlur=k===0?26:0;
+    const W=faceC.width*1.3, H=faceC.height*1.3;
+    if(k===n) for(let j=0;j<12;j++) x.drawImage(edgeC,-W/2+Math.cos(j*Math.PI/6)*4,-H/2+Math.sin(j*Math.PI/6)*4,W,H);
+    x.drawImage(k===n?faceC:sideC,-W/2,-H/2,W,H);
+  }
+}
 setInterval(()=>{ if($('shop').classList.contains('hide') || held!==null || Date.now()-lastTouch<2500) return; spin+=1.2; turnGun(); },30);
 $('stage').onpointerdown=e=>{ held=toPlay(e.clientX,e.clientY)[0]; e.target.setPointerCapture&&e.target.setPointerCapture(e.pointerId); };
 $('stage').onpointermove=e=>{ if(held===null) return; const x=toPlay(e.clientX,e.clientY)[0]; spin+=(x-held)*1.2; held=x; turnGun(); };
@@ -1415,9 +1496,14 @@ function browse(d){
   const i=ORDER[view]; if(wallet.own.includes(GUNS[i].n)){ wallet.eq=i; gun=i; saveWallet(); }
   drawShop(); beep(700,.06);
 }
+$('skins').onclick=e=>{ const b=e.target.closest('[data-s]'); if(!b) return; const k=b.dataset.s;
+  if(wallet.skins.includes(k)){ wallet.skin=k; preview=null; drawn=-1; saveWallet(); beep(1300,.2); }
+  else if(wallet.bolt>=SKINS[k][1]){ wallet.bolt-=SKINS[k][1]; wallet.skins.push(k); wallet.skin=k; preview=null; drawn=-1; saveWallet(); beep(1500,.3); }
+  else { preview=k; beep(500,.1); }
+  drawShop(); };
 $('gPrev').onclick=()=>browse(-1); $('gNext').onclick=()=>browse(1);
 function openShop(from){
-  shopFrom=from; status(''); view=ORDER.indexOf(wallet.eq); spin=-25; $('need').classList.add('hide');
+  shopFrom=from; status(''); preview=null; view=ORDER.indexOf(wallet.eq); spin=-25; $('need').classList.add('hide');
   drawShop(); turnGun(); show('shop'); beep(700,.08);
 }
 $('shopBack').onclick=()=>{ status(''); lvList(); show(shopFrom); lvScroll(); };
@@ -1444,6 +1530,14 @@ function skinned(art){
     return 'fill="rgb('+k[2].map((c,i)=>Math.round(c+(k[3][i]-c)*t)).join(',')+')"';
   });
 }
+const sv=(b)=>'<svg viewBox="0 0 80 80">'+b+'</svg>';
+const PART={
+ shield:sv('<path d="M40 5L68 15v22q0 26-28 38Q12 63 12 37V15z" fill="#29b6f6" stroke="#e1f5fe" stroke-width="4"/><path d="M40 13L60 20v17q0 19-20 29z" fill="#0277bd"/><path d="M42 22L30 42h9l-3 16 15-22h-9z" fill="#fff59d"/>'),
+ med:sv('<rect x="8" y="20" width="64" height="50" rx="10" fill="#eceff1" stroke="#90a4ae" stroke-width="3"/><path d="M28 20v-9h24v9" fill="none" stroke="#90a4ae" stroke-width="5"/><path d="M33 30h14v10h11v13H47v11H33V53H22V40h11z" fill="#e53935"/><path d="M13 27q4-4 12-3" stroke="#fff" stroke-width="4" fill="none"/>'),
+ nade:sv('<ellipse cx="37" cy="48" rx="24" ry="27" fill="#558b2f" stroke="#1b5e20" stroke-width="3"/><path d="M15 40h44M14 56h46M29 23v50M46 23v50" stroke="#33691e" stroke-width="3"/><rect x="28" y="12" width="18" height="12" rx="3" fill="#90a4ae"/><path d="M45 16q18 0 17 28" stroke="#cfd8dc" stroke-width="6" fill="none"/><circle cx="23" cy="12" r="8" fill="none" stroke="#ffd600" stroke-width="4"/><ellipse cx="27" cy="36" rx="6" ry="9" fill="#aed581" opacity=".6"/>'),
+ mine:sv('<ellipse cx="40" cy="56" rx="34" ry="15" fill="#3e2723"/><ellipse cx="40" cy="48" rx="34" ry="15" fill="#795548" stroke="#d7ccc8" stroke-width="3"/><ellipse cx="40" cy="44" rx="18" ry="8" fill="#4e342e"/><circle cx="40" cy="37" r="9" fill="#ff1744" stroke="#fff" stroke-width="3"/><path d="M40 20v-9M22 26l-7-7M58 26l7-7" stroke="#ff8a80" stroke-width="4"/>'),
+ ally:sv('<path d="M20 26L32 38M60 26L48 38M20 58L32 48M60 58L48 48" stroke="#90a4ae" stroke-width="6"/><g fill="#b9f6ca"><ellipse cx="18" cy="23" rx="16" ry="4"/><ellipse cx="62" cy="23" rx="16" ry="4"/><ellipse cx="18" cy="60" rx="14" ry="4"/><ellipse cx="62" cy="60" rx="14" ry="4"/></g><rect x="24" y="30" width="32" height="28" rx="12" fill="#00897b" stroke="#b9f6ca" stroke-width="3"/><circle cx="40" cy="43" r="9" fill="#111"/><circle cx="40" cy="43" r="5" fill="#00e676"/>')};
+const PCOL={shield:'#29b6f6',med:'#ff5252',nade:'#8bc34a',mine:'#ffab40',ally:'#69f0ae'};
 const PERKS={shield:['🛡️','Shield 50',120],med:['➕','Medkit',60],nade:['💣','2 Grenade',60],mine:['🧨','Mine',50],ally:['🤖','Helper drone',200]};
 let shield=0, ally=false, allyAt=0;
 function soak(d){ const a=Math.min(shield,d); shield-=a; return d-a; }
@@ -1477,36 +1571,34 @@ function mission(k){
   else saveWallet();
 }
 function drawStore(){
-  $('storeTitle').textContent='🛒 SHOP · 🪙 '+wallet.coins+' · ⚡ '+wallet.bolt;
-  $('perks').innerHTML=Object.entries(PERKS).map(([k,[ic,n,c]])=>'<button data-p="'+k+'"><b>'+ic+'</b>'+n+'<span>🪙 '+c+'</span><small>पास में: '+(wallet.inv[k]||0)+'</small></button>').join('');
-  const art=GUNS[wallet.eq].art, keep=wallet.skin;
-  $('skins').innerHTML=Object.entries(SKINS).map(([k,[n,c]])=>{ wallet.skin=k; const pic=skinned(art); wallet.skin=keep;
-    const own=wallet.skins.includes(k);
-    return '<button data-s="'+k+'" class="'+(keep===k?'on':'')+'"><svg viewBox="0 0 200 100">'+pic+'</svg>'+n+'<span>'+(keep===k?'✅ ON':own?'लगाओ':'⚡ '+c)+'</span></button>'; }).join('');
-  const m=today_mis();
-  $('missions').innerHTML=Object.entries(MISSIONS).map(([k,[text,g,p]])=>'<div class="'+((m[k]||0)>=g?'done':'')+'"><span>'+text+'</span><span>'+Math.min(g,m[k]||0)+'/'+g+' · 🪙 '+p+((m[k]||0)>=g?' ✅':'')+'</span></div>').join('');
+  $('storeTitle').textContent='🛒 SHOP · 🪙 '+wallet.coins;
+  $('boltChip').textContent='⚡ '+String(wallet.bolt).padStart(2,'0')+' ＋';
+  $('perks').innerHTML=Object.entries(PERKS).map(([k,[ic,n,c]])=>'<button data-p="'+k+'" style="--c:'+PCOL[k]+'"><em>×'+(wallet.inv[k]||0)+'</em>'+PART[k]+'<b style="font-size:13px">'+n+'</b><span class="price">🪙 '+c+'</span></button>').join('');
+}
+function drawMissions(){
+  const m=today_mis(), IC={kill:'🛸',level:'🏆',boss:'☠️'};
+  $('misCoins').textContent='🪙 '+wallet.coins;
+  $('missions').innerHTML=Object.entries(MISSIONS).map(([k,[text,g,p]])=>{ const v=Math.min(g,m[k]||0); return '<div class="'+(v>=g?'done':'')+'"><b>'+(v>=g?'✅':IC[k])+'</b><span>'+text+' ('+v+'/'+g+')</span><span>🪙 '+p+'</span><i><u style="width:'+v/g*100+'%"></u></i></div>'; }).join('');
 }
 let storeFrom='menu';
-function openStore(from){ storeFrom=from; status(''); $('storeNote').textContent=''; drawStore(); show('store'); beep(700,.08); }
+function openStore(from){ storeFrom=from; status(''); $('storeNote').textContent='Power-ups अगले match में अपने-आप लगेंगे (Levels/Practice)'; drawStore(); show('store'); beep(700,.08); }
 $('lvStore').onclick=()=>openStore('levels');
+$('misMenu').onclick=()=>{ status(''); drawMissions(); show('mis'); beep(700,.08); };
 $('coinMenu').onclick=()=>openStore('menu');
 $('storeBack').onclick=()=>{ status(''); if(storeFrom==='levels') lvList(); show(storeFrom); if(storeFrom==='levels') lvScroll(); };
 const short_=c=>{ if(wallet.coins>=c) return false; $('storeNote').textContent=(c-wallet.coins)+' coins कम हैं · पैसे से खरीदना जल्द आएगा'; beep(200,.2); return true; };
 $('perks').onclick=e=>{ const b=e.target.closest('[data-p]'); if(!b) return; const k=b.dataset.p, c=PERKS[k][2]; if(short_(c)) return;
   wallet.coins-=c; wallet.inv[k]=(wallet.inv[k]||0)+1; saveWallet(); drawStore(); $('storeNote').textContent=PERKS[k][1]+' ले लिया'; beep(1300,.2); };
-$('skins').onclick=e=>{ const b=e.target.closest('[data-s]'); if(!b) return; const k=b.dataset.s;
-  if(!wallet.skins.includes(k)){ const need=SKINS[k][1]-wallet.bolt; if(need>0){ $('storeNote').textContent=SKINS[k][0]+' के लिए '+need+' ⚡ Bolt चाहिए · Bolt की खरीद अभी चालू नहीं है'; return beep(200,.2); } wallet.bolt-=SKINS[k][1]; wallet.skins.push(k); }
-  wallet.skin=k; drawn=-1; saveWallet(); drawStore(); beep(1300,.2); };
-
-$('buyBolt').onclick=()=>{ $('storeNote').textContent='Bolt की खरीद अभी चालू नहीं है, जल्द आएगी'; beep(500,.15); };
+$('boltChip').onclick=()=>{ $('storeNote').textContent='Bolt की खरीद अभी चालू नहीं है, जल्द आएगी'; beep(500,.15); };
 // रोज़ का free spin (हर इनाम का chance बराबर)
 const WHEEL=[['🪙 50','coins',50],['🛡️ Shield','shield',1],['🪙 100','coins',100],['➕ Medkit','med',1],['🪙 200','coins',200],['💣 Grenade','nade',1],['🪙 500','coins',500],['🤖 Helper','ally',1]];
+for(let i=0;i<16;i++){ const u=document.createElement('u'), a=i*Math.PI/8; u.style.left=(50+47.5*Math.sin(a))+'%'; u.style.top=(50-47.5*Math.cos(a))+'%'; $('rim').appendChild(u); }
 let spinFrom='menu', turns=0, spinning=false;
-$('wheel').innerHTML=WHEEL.map((w,i)=>'<b style="transform:rotate('+(i*45+22.5)+'deg) translateY(-78px)">'+w[0]+'</b>').join('');
+$('wheel').innerHTML=WHEEL.map((w,i)=>'<b style="transform:rotate('+(i*45+22.5)+'deg)"><em>'+w[0].split(' ')[0]+'</em>'+w[0].split(' ')[1]+'</b>').join('');
 function spinState(){ const used=wallet.spinDay===today(); $('spinGo').disabled=used||spinning; if(!spinning) $('spinNote').textContent=used?'आज का spin हो गया, कल फिर आना':'हर दिन 1 spin free'; }
 function openSpin(from){ spinFrom=from; status(''); spinState(); show('spinP'); beep(700,.08); }
-$('spinMenu').onclick=()=>openSpin('menu'); $('storeSpin').onclick=()=>openSpin('store');
-$('spinBack').onclick=()=>{ status(''); if(spinFrom==='store') drawStore(); show(spinFrom); };
+$('spinMenu').onclick=()=>openSpin('menu');
+$('spinBack').onclick=()=>{ status(''); show(spinFrom); };
 $('spinGo').onclick=()=>{
   if(spinning || wallet.spinDay===today()) return;
   spinning=true; wallet.spinDay=today();
@@ -1516,7 +1608,8 @@ $('spinGo').onclick=()=>{
   turns+=5; $('wheel').style.transform='rotate('+(turns*360-(i*45+22.5))+'deg)';
   $('spinNote').textContent='घूम रहा है...'; spinState();
   for(let t=0;t<14;t++) setTimeout(()=>beep(900,.03),t*t*17);
-  setTimeout(()=>{ spinning=false; spinState(); $('spinNote').textContent='🎉 आपको मिला: '+label; beep(1600,.4); },3600);
+  setTimeout(()=>{ spinning=false; spinState(); $('spinNote').textContent='🎉 आपको मिला: '+label; beep(1600,.4); buzz(200);
+    for(let k=0;k<30;k++){ const d=document.createElement('i'); d.className='conf'; d.style.left=Math.random()*100+'%'; d.style.background=P[k%7][1]; d.style.animationDelay=Math.random()*.5+'s'; $('spinP').appendChild(d); setTimeout(()=>d.remove(),3000); } },3600);
 };
 
 $('daily').onclick=()=>{ if(wallet.day===today()) return; wallet.day=today(); wallet.coins+=100; saveWallet(); drawShop(); $('shopNote').textContent='+100 coins मिले, कल फिर आना'; beep(1300,.3); };
