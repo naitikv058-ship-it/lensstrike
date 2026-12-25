@@ -315,6 +315,11 @@ h1{animation:glow 1.5s ease-in-out infinite alternate}
 #pin{position:absolute;left:50%;top:-4px;margin:0 0 0 -16px;border:16px solid transparent;border-top:34px solid #fff;border-bottom:0;filter:drop-shadow(0 3px 3px #000a);z-index:2;font-size:0}
 #spinSide{display:flex;flex-direction:column;align-items:center;gap:12px;width:min(240px,34vw)}#spinSide h2{margin:0;color:#ffd600;text-shadow:0 3px 0 #b71c1c}
 #spinGo{width:100%;border-radius:40px;font-size:24px;letter-spacing:4px;border:3px solid #fff8;box-shadow:0 6px 0 #0008}
+#skins small{color:#7cfc00;font-weight:800;font-size:10px}
+#play[data-skin="gold"]{--sk:#ffd600}#play[data-skin="neon"]{--sk:#18ffff}#play[data-skin="fire"]{--sk:#ff3d00}
+#play[data-skin]:not([data-skin="normal"]) .shell{filter:drop-shadow(0 0 5px var(--sk)) drop-shadow(0 0 12px var(--sk))}
+#play[data-skin]:not([data-skin="normal"]) .smoke{background:radial-gradient(circle,#fff,var(--sk) 40%,#0000 70%)!important}
+#play[data-skin]:not([data-skin="normal"]) .hitfx{filter:drop-shadow(0 0 10px var(--sk)) drop-shadow(0 0 22px var(--sk))}
 </style>
 </head>
 <body>
@@ -353,7 +358,7 @@ h1{animation:glow 1.5s ease-in-out infinite alternate}
   <div id="coinMenu"></div>
   <button class="round" id="spinMenu" aria-label="Spin">🎡</button>
   <button class="round" id="misMenu" aria-label="Mission">📋</button>
-  <small id="ver">Version 24</small>
+  <small id="ver">Version 25</small>
   <p id="status"></p>
 </div>
 <div class="screen page hide" id="modes">
@@ -844,7 +849,7 @@ function shoot(){
   const G=GUNS[gun];
   if(!alive() || Date.now()<readyAt || reloading || Date.now()-lastShot<G.gap-5) return;
   if(!ammo) return reload();
-  lastShot=Date.now(); ammo--; gear();
+  lastShot=Date.now(); ammo--; gear(); $('play').setAttribute('data-skin',wallet.skin);
   if(!ammo) setTimeout(reload,150);
   const fxNow=lastShot-lastFx>80;
   if(fxNow){
@@ -1416,7 +1421,9 @@ var paid=false, shopFrom='menu';
 function saveWallet(){ try{ localStorage.setItem('wallet',JSON.stringify(wallet)); }catch(e){} $('coinMenu').textContent='🪙 '+wallet.coins+'   ⚡ '+wallet.bolt; }
 // पहले AK-47 free थी, अब शुरू में सिर्फ़ Pistol
 if(wallet.v!==2){ wallet.v=2; wallet.own=wallet.own.filter(n=>n!=='AK-47'); if(!wallet.own.includes('Pistol')) wallet.own.push('Pistol'); if(!wallet.own.includes(GUNS[wallet.eq].n)) wallet.eq=0; }
+const BONUS={normal:0,gold:20,neon:30,fire:50};
 function earn(n,x,y){
+  if(S.phase!=='menu') n=Math.round(n*(1+(BONUS[wallet.skin]||0)/100));
   wallet.coins+=n; saveWallet();
   if(S.phase==='menu') return;
   const d=document.createElement('div'); d.className='coin'; d.textContent='+'+n+' 🪙';
@@ -1436,23 +1443,50 @@ const ORDER=GUNS.map((g,i)=>i).sort((a,b)=>PRICE[GUNS[a].n]-PRICE[GUNS[b].n]);
 let view=0, spin=-25, held=null, lastTouch=0;
 const bar=(label,v)=>'<div class="stat">'+label+'<div class="bar"><i style="width:'+Math.round(v*100)+'%"></i></div></div>';
 let preview=null;
-const faceC=document.createElement('canvas'), sideC=document.createElement('canvas'), edgeC=document.createElement('canvas');
+const LV=[], cnv=()=>{ const c=document.createElement('canvas'); c.width=520; c.height=281; return c; };
+let lookNow='normal';
+const GLOW={normal:'#00e5ff',gold:'#ffd600',neon:'#18ffff',fire:'#ff6d00'};
+function paint(x,skin){
+  x.globalCompositeOperation='source-atop';
+  if(skin==='gold'){
+    for(let i=-300;i<560;i+=46){ x.fillStyle='#fff8c466'; x.beginPath(); x.moveTo(i,281); x.lineTo(i+14,281); x.lineTo(i+154,0); x.lineTo(i+140,0); x.fill(); }
+    x.fillStyle='#7a4f00aa'; for(let i=0;i<520;i+=22) for(let j=0;j<281;j+=22){ x.beginPath(); x.arc(i+(j/22%2)*11,j,2.6,0,7); x.fill(); }
+  }else if(skin==='neon'){
+    x.strokeStyle='#eaffff'; x.lineWidth=3; x.shadowColor='#18ffff'; x.shadowBlur=9;
+    for(let j=14;j<281;j+=30){ x.beginPath(); x.moveTo(0,j); for(let i=0;i<520;i+=60){ x.lineTo(i+30,j); x.lineTo(i+44,j+14); x.lineTo(i+60,j+14); x.lineTo(i+60,j); } x.stroke(); }
+    x.shadowBlur=0;
+  }else if(skin==='fire'){
+    for(const [col,h] of [['#d50000',190],['#ff6d00',140],['#ffea00',90]]){ x.fillStyle=col+'cc'; x.beginPath(); x.moveTo(0,281); for(let i=0;i<=520;i+=40){ x.quadraticCurveTo(i-22,281-h,i-4,281-h*1.15+((i/40)%2)*40); x.quadraticCurveTo(i+4,281-h*.5,i+20,281-h*.45); } x.lineTo(520,281); x.fill(); }
+  }
+  x.globalCompositeOperation='source-over';
+}
+// आकार को r pixel अंदर सिकोड़ो — इसी से किनारे गोल बनते हैं
+function shrink(src,r){
+  const c=cnv(), x=c.getContext('2d'); x.drawImage(src,0,0);
+  if(r<.3) return c;
+  x.globalCompositeOperation='destination-in';
+  for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]) x.drawImage(src,dx*r,dy*r);
+  return c;
+}
 function build(art,skin){
   const keep=wallet.skin; wallet.skin=skin; const body=skinned(art); wallet.skin=keep;
   if(typeof Image==='undefined') return;
   const img=new Image(), token=build.n=(build.n||0)+1;
   img.onload=()=>{
     if(token!==build.n) return;
-    for(const [c,stops] of [[faceC,[[0,'#ffffff77'],[.45,'#ffffff00'],[1,'#00000077']]],[sideC,[[0,'#b0bec5cc'],[.35,'#37474fdd'],[1,'#05070aee']]]]){
-      c.width=520; c.height=281; const x=c.getContext('2d'); x.drawImage(img,0,0,520,281);
+    const base=cnv(), b=base.getContext('2d'); b.drawImage(img,0,0,520,281); paint(b,skin);
+    for(let d=0;d<=8;d++){
+      const t=d/8, c=shrink(base,7*(1-Math.sqrt(1-t*t*.98))), x=c.getContext('2d');
       x.globalCompositeOperation='source-atop';
-      const g=x.createLinearGradient(0,20,0,260); stops.forEach(([o,col])=>g.addColorStop(o,col)); x.fillStyle=g; x.fillRect(0,0,520,281);
+      // किनारे पर छाया, बीच में गोलाई की चमक
+      const dark=d===8?0:.5*t*t+(d===0?.1:0), lite=d>=2&&d<=5?.28-Math.abs(d-3.5)*.1:0;
+      if(dark){ x.fillStyle='rgba(0,0,0,'+dark+')'; x.fillRect(0,0,520,281); }
+      if(lite){ x.fillStyle='rgba(255,255,255,'+lite+')'; x.fillRect(0,0,520,281); }
+      const g=x.createLinearGradient(0,30,0,250); g.addColorStop(0,'#ffffff55'); g.addColorStop(.4,'#ffffff00'); g.addColorStop(1,'#00000066');
+      x.fillStyle=g; x.fillRect(0,0,520,281);
+      LV[d]=c;
     }
-    // किनारे की चमकती धार
-    edgeC.width=520; edgeC.height=281; const e=edgeC.getContext('2d'); e.drawImage(img,0,0,520,281);
-    e.globalCompositeOperation='source-in'; const eg=e.createLinearGradient(0,0,520,281);
-    eg.addColorStop(0,'#ffffff'); eg.addColorStop(.5,'#00e5ff'); eg.addColorStop(1,'#ffd600'); e.fillStyle=eg; e.fillRect(0,0,520,281);
-    turnGun();
+    lookNow=skin; turnGun();
   };
   img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -4 200 108" width="520" height="281">'+body+'</svg>');
 }
@@ -1465,26 +1499,29 @@ function drawShop(){
   $('upBtn').disabled=lv>=5;
   $('ginfo').innerHTML='<h3>'+(own?'':'🔒 ')+g.n+'</h3>'+bar('Damage',up(g,g.d0)/120)+bar('Speed',Math.min(1,40/g.gap))+bar('गोलियाँ',up(g,g.m0)/400)+'<b>⭐'+lv+'/5</b><small>'+(view+1)+'/'+GUNS.length+'</small>';
   $('skins').innerHTML=Object.entries(SKINS).map(([k,[n,c]])=>{ const keep=wallet.skin; wallet.skin=k; const pic=skinned(g.art); wallet.skin=keep;
-    return '<button data-s="'+k+'" class="'+(keep===k?'on':look===k?'try':'')+'"><svg viewBox="0 0 200 100">'+pic+'</svg>'+n+' <span>'+(keep===k?'✅':wallet.skins.includes(k)?'लगाओ':'⚡'+c)+'</span></button>'; }).join('');
+    return '<button data-s="'+k+'" class="'+(keep===k?'on':look===k?'try':'')+'"><svg viewBox="0 0 200 100">'+pic+'</svg>'+n+' <span>'+(keep===k?'✅':wallet.skins.includes(k)?'लगाओ':'⚡'+c)+'</span>'+(BONUS[k]?'<small>+'+BONUS[k]+'% 🪙</small>':'')+'</button>'; }).join('');
   $('shopTitle').textContent='🔫 GUNS · 🪙 '+wallet.coins;
   $('daily').disabled=wallet.day===today();
   $('shopStart').textContent=own?'▶ PLAY · Level '+level:'🔓 खोलें · 🪙 '+PRICE[g.n];
   $('shopStart').style.background=own?'linear-gradient(#66bb6a,#1b5e20)':'linear-gradient(#ffa726,#e65100)';
-  $('shopNote').textContent=preview?'झलक: '+SKINS[preview][0]+' · लेने के लिए '+SKINS[preview][1]+' ⚡ Bolt चाहिए (खरीद जल्द)':'';
+  $('shopNote').textContent=preview?SKINS[preview][0]+': +'+BONUS[preview]+'% coin · '+SKINS[preview][0]+' रंग की गोली · ⚡'+SKINS[preview][1]+' (खरीद जल्द)':'';
 }
 function turnGun(){
-  const cv=$('gun3d'), x=cv.getContext&&cv.getContext('2d'); if(!x||!faceC.width) return;
-  const a=spin*Math.PI/180, c=Math.cos(a), sn=Math.sin(a), sx=(c<0?-1:1)*Math.max(Math.abs(c),.07), T=24;
-  x.setTransform(1,0,0,1,0,0); x.clearRect(0,0,cv.width,cv.height);
-  // मोटाई: पीछे से आगे तक पास-पास परतें, इसलिए कहीं खोखला नहीं
-  const step=1.5, n=Math.round(2*T/step);
+  const cv=$('gun3d'), x=cv.getContext&&cv.getContext('2d'); if(!x||!LV[8]) return;
+  const a=spin*Math.PI/180, c=Math.cos(a), sn=Math.sin(a), sx=(c<0?-1:1)*Math.max(Math.abs(c),.08), T=26;
+  x.setTransform(1,0,0,1,0,0); x.globalCompositeOperation='source-over'; x.clearRect(0,0,cv.width,cv.height);
+  const step=1.3, n=Math.round(2*T/step), W=520*1.3, H=281*1.3;
   for(let k=0;k<=n;k++){
-    const z=(c<0?-1:1)*(-T+k*step);
-    x.setTransform(sx,0,0,1,cv.width/2+z*sn,cv.height/2);
-    x.shadowColor='#00e5ff'; x.shadowBlur=k===0?26:0;
-    const W=faceC.width*1.3, H=faceC.height*1.3;
-    if(k===n) for(let j=0;j<12;j++) x.drawImage(edgeC,-W/2+Math.cos(j*Math.PI/6)*4,-H/2+Math.sin(j*Math.PI/6)*4,W,H);
-    x.drawImage(k===n?faceC:sideC,-W/2,-H/2,W,H);
+    const z=-T+k*step, d=k===n?8:Math.round(Math.abs(z)/T*8);
+    x.setTransform(sx,0,0,1,cv.width/2+(c<0?-z:z)*sn,cv.height/2);
+    x.shadowColor=GLOW[lookNow]; x.shadowBlur=k===0?26:0;
+    x.drawImage(LV[d],-W/2,-H/2,W,H);
+  }
+  if(lookNow!=='normal'){   // महँगी skin पर दौड़ती चमक
+    x.setTransform(1,0,0,1,0,0); x.globalCompositeOperation='source-atop';
+    const p=(Date.now()/1600%1)*1.6-.3, W2=cv.width, g=x.createLinearGradient(W2*(p-.1),0,W2*(p+.1),80);
+    g.addColorStop(0,'#fff0'); g.addColorStop(.5,'#ffffffaa'); g.addColorStop(1,'#fff0'); x.fillStyle=g; x.fillRect(0,0,W2,cv.height);
+    x.globalCompositeOperation='source-over';
   }
 }
 setInterval(()=>{ if($('shop').classList.contains('hide') || held!==null || Date.now()-lastTouch<2500) return; spin+=1.2; turnGun(); },30);
