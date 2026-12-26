@@ -429,7 +429,7 @@ body:has(#play[data-fun="zombie"]) video{filter:brightness(.35)}
   <div id="coinMenu"></div>
   <button class="round" id="spinMenu" aria-label="Spin">🎡</button>
   <button class="round" id="misMenu" aria-label="Mission">📋</button>
-  <small id="ver">Version 33</small>
+  <small id="ver">Version 34</small>
   <p id="status"></p>
 </div>
 <div class="screen page hide" id="modes">
@@ -460,7 +460,7 @@ body:has(#play[data-fun="zombie"]) video{filter:brightness(.35)}
 </div>
 <div class="screen hide" id="shop">
   <div class="top"><span class="side"></span><h2 id="shopTitle">🔫 GUNS</h2><button id="daily">🎁 +100</button></div>
-  <div id="carousel"><button class="arrow" id="gPrev">‹</button><div id="stage"><div id="floor"></div><canvas id="gun3d" width="760" height="380"></canvas></div><button class="arrow" id="gNext">›</button></div>
+  <div id="carousel"><button class="arrow" id="gPrev">‹</button><div id="stage"><div id="floor"></div><canvas id="gun3d" width="760" height="399"></canvas></div><button class="arrow" id="gNext">›</button></div>
   <div id="ginfo"></div>
   <div id="skins"></div>
   <small id="shopNote"></small>
@@ -548,6 +548,68 @@ G_('Crossbow',20,35,45,800,4,2.5,2400,null,[Q('M38 8q44 26 0 54l-6-4q34-24 0-46z
 G_('M79 Launcher',22,34,45,700,6,1.6,3200,[.7,.15,.02,500,.2,90,.14,.3,2],[RC(22,22,98,26,OL,8),RC(22,20,14,30,K),RC(52,22,8,26,K),RC(116,22,30,28,D,5),C(131,36,5,GLD),Q('M140 26l54 18-4 36-24-2-26-30z',W),Q('M124 50h14l4 24h-15z',K),RC(74,12,6,10,K)],{t:'rk'});
 G_('Plasma Blaster',16,35,6,90,60,2,4000,null,[Q('M16 35l20-12v24z','#00e5ff'),RC(32,26,44,19,SIL,9),C(50,35,6,'#00e5ff'),C(66,35,6,'#00e5ff'),Q('M72 20h82l22 14-8 20-92 2z',BLU),RC(88,27,50,10,'#18ffff',5),Q('M94 56h24l-6 22h-18z',D),Q('M140 54h16l8 28h-17z',K),Q('M166 24l28-8-10 34z','#00e5ff')],{fx:'laser'});
 G_('Railgun',4,35,70,900,4,3.5,5000,null,[RC(4,24,116,8,STL),RC(4,40,116,8,STL),RC(14,32,100,8,'#d500f9'),RC(30,20,8,32,K),RC(60,20,8,32,K),RC(90,20,8,32,K),Q('M114 18h54l24 16v18l-24 6h-54z','#311b92'),C(140,37,11,'#d500f9'),Q('M138 58h17l8 26h-17z',K),RC(124,8,34,10,K)],{fx:'rail'});
+// ===== Version 34: साफ़ guns, हर पुर्ज़ा अलग: barrel, trigger, magazine, sight, grip, stock =====
+(()=>{
+const S_=' stroke="#05070a" stroke-width="1.1" stroke-linejoin="round"';
+const R=(x,y,w,h,f,r)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+(r===undefined?1.5:r)+'" fill="'+f+'"'+S_+'/>';
+const P_=(d,f)=>'<path d="'+d+'" fill="'+f+'"'+S_+'/>';
+const O=(x,y,r,f)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+f+'"'+S_+'/>';
+const ln=(d,c,w,o)=>'<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+(w||1)+'" stroke-opacity="'+(o||1)+'" stroke-linecap="round" stroke-linejoin="round"/>';
+const hi=(x,y,w,h)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+(h||1.6)+'" rx=".8" fill="white" opacity=".38"/>';
+const lo=(x,y,w,h)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+(h||2.4)+'" rx=".8" fill="black" opacity=".28"/>';
+const box=(x,y,w,h,f,r)=>R(x,y,w,h,f,r)+hi(x+2,y+1.6,w-4)+lo(x+1.5,y+h-3.4,w-3);
+const GUN='#4a5560', DK='#2b333b', BK='#171c21', STEEL='#8d9aa5', SILVER='#cfd6dd', WOOD='#a0602a', WOOD2='#7a431a', OLIVE='#647538', TAN='#b79560', GOLD='#d9ab30';
+const screw=(x,y)=>O(x,y,2,SILVER)+ln('M'+(x-1.2)+' '+y+'h2.4','#222',.8);
+// नाल: आगे muzzle brake
+const barrel=(x1,x2,y,h,f,brake)=>box(x1,y-h/2,x2-x1,h,f||STEEL,1)+(brake===0?'':R(x1,y-h/2-1.5,9,h+3,DK)+ln('M'+(x1+3)+' '+(y-h/2)+'v'+h+'M'+(x1+6)+' '+(y-h/2)+'v'+h,'#000',1));
+// trigger और उसका गोल घेरा
+const trig=(x,y)=>ln('M'+x+' '+y+'q-1 17 12 16h9q4-1 4-6','#05070a',4)+ln('M'+x+' '+y+'q-1 17 12 16h9q4-1 4-6',STEEL,2)+P_('M'+(x+11)+' '+y+'h4.500q-3 6 1 11q-7-1-5.500-11z','#ffb300');
+const grip=(x,y,f,l)=>{ l=l||32; let g=P_('M'+x+' '+y+'h17l'+(l*.36)+' '+l+'q-1 4-5 4h-12q-3 0-4-3z',f||BK);
+  for(let k=1;k<5;k++) g+=ln('M'+(x+4+k*2.2)+' '+(y+k*l/6)+'l11-2','white',1,.25);
+  return g+screw(x+12,y+9); };
+const magS=(x,y,w,h,f)=>{ let g=box(x,y,w,h,f||DK,1.5); for(let k=1;k<3;k++) g+=ln('M'+(x+w*k/3)+' '+(y+4)+'v'+(h-9),'black',1.4,.45); return g+R(x-1,y+h-3.500,w+2,4,BK); };
+const magC=(x,y,f,h)=>{ h=h||36; return P_('M'+x+' '+y+'h19q0 '+(h*.7)+' -20 '+h+'l-12-12q13-9 13-'+(h*.67)+'z',f||DK)+ln('M'+(x+6)+' '+(y+3)+'q0 '+(h*.5)+' -14 '+(h*.68),'black',1.4,.45)+ln('M'+(x+12)+' '+(y+3)+'q0 '+(h*.6)+' -16 '+(h*.82),'white',1,.3); };
+const rail=(x,y,w)=>{ let g=R(x,y,w,3,DK,.5); for(let i=x+2;i<x+w-3;i+=6) g+=R(i,y-2.500,3.500,2.500,DK,.3); return g; };
+const fsight=(x,y)=>P_('M'+x+' '+y+'l3-11h3l3 11z',DK);
+const rsight=(x,y)=>P_('M'+x+' '+y+'v-7h4l2 4 2-4h4v7z',DK);
+const scope=(x,y,w)=>R(x+8,y+9,6,6,DK)+R(x+w-16,y+9,6,6,DK)+box(x+8,y+1,w-16,9,BK,3)+box(x-4,y-2,16,14,DK,3)+box(x+w-12,y-1,15,12,DK,3)+'<ellipse cx="'+(x-3)+'" cy="'+(y+5)+'" rx="2.600" ry="5.500" fill="#29b6f6"/><ellipse cx="'+(x-3.6)+'" cy="'+(y+3)+'" rx=".9" ry="2" fill="white"/>'+R(x+w/2-4,y-3,8,5,STEEL);
+const port=(x,y,w)=>R(x,y,w,6,BK,1)+R(x+2,y+1.500,w*.55,3,GOLD,1);
+const vents=(x,y,n)=>{ let g=''; for(let i=0;i<n;i++) g+=R(x+i*9,y,5,6,BK,2.500); return g; };
+const stockW=(x,y,f)=>P_('M'+x+' '+y+'l'+(197-x)+' 5v28l-13 2q-8-15-'+(184-x)+'-18z',f||WOOD)+ln('M'+(x+6)+' '+(y+6)+'q18 1 34 10M'+(x+10)+' '+(y+10)+'q14 2 24 8','black',1,.3)+R(194,y+4,5,30,BK)+screw(x+8,y+9);
+const stockS=(x,y,f)=>box(x,y+2,26,6,STEEL)+P_('M'+(x+20)+' '+y+'h26v34h-10l-4-14-12-9z',f||DK)+R(x+44,y,4,34,BK)+ln('M'+(x+28)+' '+(y+9)+'h13M'+(x+30)+' '+(y+14)+'h11','white',1,.3);
+const stockF=(x,y)=>ln('M'+x+' '+y+'h34v24','#05070a',7)+ln('M'+x+' '+y+'h34v24',STEEL,4.500)+R(x+29,y+22,10,6,BK);
+
+const set=(name,tip,y,...parts)=>{ const g=GUNS.find(g=>g.n===name); g.art='<g>'+parts.join('')+'</g>'; g.tip=tip; g.y=y; };
+const slidePistol=(x,col,frame)=>box(x,22,80,19,col,3)+ln('M'+(x+58)+' 26v11M'+(x+63)+' 26v11M'+(x+68)+' 26v11M'+(x+73)+' 26v11','black',1.6,.5)+port(x+28,25,22)+fsight(x+3,22)+R(x+68,17,9,5,DK)+box(x+4,41,76,8,frame,1.500);
+
+set('Pistol',68,32, trig(104,49), grip(130,48,BK,36), slidePistol(76,STEEL,DK), barrel(68,77,31,9,SILVER,0), magS(146,84,17,7,STEEL), screw(122,45));
+set('Glock-18',68,32, trig(104,49), grip(130,48,DK,34), slidePistol(76,GUN,BK), barrel(68,77,31,8,STEEL,0), magS(143,80,17,17,STEEL), R(88,49,26,5,BK), screw(150,45));
+set('Desert Eagle',54,31, trig(104,50), grip(130,50,BK,36), box(62,19,96,23,SILVER,2), P_('M62 19h96l-5-6H70z',STEEL), barrel(54,64,28,9,SILVER,0), ln('M70 36h60','black',1.4,.45), ln('M136 24v12M141 24v12M146 24v12M151 24v12','black',1.8,.55), port(94,23,24), fsight(64,13), rsight(146,13), box(68,42,90,9,STEEL), R(158,20,8,9,DK), screw(122,46), O(150,46,3.500,GOLD));
+set('Revolver',56,32, trig(112,48), P_('M144 44l20-8q18 26 15 56l-26 2q3-28-11-38z',WOOD), ln('M154 56q10 14 12 30','black',1,.35), screw(163,66), barrel(56,116,31,11,SILVER,0), R(62,38,54,4,STEEL), box(114,21,52,28,STEEL,4), box(118,23,32,24,SILVER,9), ln('M122 29h24M121 35h26M122 41h24','black',2.200,.45), P_('M164 24l13-10 3 10-9 9z',DK), fsight(58,26), rsight(150,21), screw(158,43));
+set('AK-47',5,35, trig(128,49), grip(146,46,WOOD2,30), stockW(158,31), magC(108,48,'#c4501c',40), barrel(5,64,35,6), ln('M30 35v-10','#05070a',4), fsight(14,32), box(44,26,58,6,STEEL), box(60,31,44,15,WOOD), vents(66,34,4), box(102,29,58,20,GUN), P_('M104 29q28-9 56 0z',DK), rsight(96,28), port(118,33,24), ln('M146 36l12 3','#05070a',4), screw(108,44), screw(154,44), O(134,43,2.500,SILVER));
+set('M4',3,35, trig(124,47), grip(146,45,BK,31), magC(112,46,GUN,35), barrel(3,62,35,6), fsight(32,32), box(48,27,60,17,DK,5), vents(55,32,6), rail(50,26,56), box(106,28,52,19,GUN), rail(108,26,50), port(116,32,22), scope(108,7,44), stockS(154,29), screw(112,42), screw(150,42), ln('M140 40h10','white',2,.5));
+set('SMG',44,35, trig(118,49), grip(140,46,DK,31), magS(99,48,15,45), barrel(44,76,35,8), box(72,24,88,25,'#5b7482',5), rail(78,23,70), vents(80,30,4), port(122,29,24), fsight(74,22), rsight(146,21), stockF(160,31), screw(116,44), screw(154,44), ln('M122 41h28','white',1,.35));
+set('LMG',2,36, trig(130,49), grip(148,46,DK,29), stockW(154,28,OLIVE), ln('M24 41l-13 42M32 41l15 42','#05070a',5), ln('M24 41l-13 42M32 41l15 42',STEEL,2.500), barrel(2,76,36,8), vents(42,33,3), box(72,24,86,25,OLIVE), box(84,49,44,37,'#4c5c27',5), ln('M90 58h32M90 66h32M90 74h32','black',2,.4), P_('M96 49q14 10 30 0z',GOLD), rail(96,22,44), ln('M92 22q18-18 40 0','#05070a',5), ln('M92 22q18-18 40 0',STEEL,2.500), port(118,30,24), screw(78,43), screw(150,43));
+set('Vector',46,34, trig(122,47), grip(146,46,BK,31), magS(86,46,14,44), barrel(46,74,34,8), P_('M70 23h88v24h-28l-12 27H98l8-27H70z','#dfe5ea'), hi(72,25,82), ln('M106 47l-6 24M116 47l-6 24','black',1.4,.3), rail(80,22,60), rsight(138,19), fsight(82,20), port(122,29,24), P_('M158 25h38v36h-10V39h-28z',DK), screw(80,41), screw(138,41), O(130,54,3,'#e53935'));
+set('Minigun',4,34, box(108,13,64,48,'#5b7482',13), ln('M116 13V4h52v9','#05070a',7), ln('M116 13V4h52v9',STEEL,4), barrel(4,112,21,6), barrel(4,112,34,6), barrel(4,112,47,6), box(30,15,8,39,DK), box(68,15,8,39,DK), box(100,13,10,43,DK), O(140,37,13,DK), O(140,37,5,SILVER), screw(118,21), screw(163,21), screw(118,53), screw(163,53), box(118,61,40,29,GOLD,5), ln('M124 68h28M124 75h28M124 82h28','black',2,.4), trig(150,59), grip(168,56,BK,30));
+set('Shotgun',4,33, trig(126,48), grip(144,46,WOOD2,26), stockW(152,29), barrel(4,126,32,9,STEEL,0), barrel(12,122,43,9,GUN,0), O(8,29,1.800,GOLD), box(48,39,46,17,'#c4501c',6), ln('M56 41v13M64 41v13M72 41v13M80 41v13M88 41v13','black',2,.4), box(120,26,34,25,DK,4), port(126,31,22), rsight(138,26), screw(126,45), screw(148,45));
+set('Double Barrel',4,32, trig(122,49), stockW(142,29,WOOD2), barrel(4,122,30,10,STEEL,0), barrel(4,122,41,10,GUN,0), O(9,25,2,GOLD), P_('M58 46h56l-7 13H68z',WOOD), box(118,24,28,28,GUN,7), O(132,35,5,GOLD), ln('M129 35h6','black',1.400), P_('M136 24l6-8 6 2-5 7z',DK), P_('M147 24l6-8 6 2-5 7z',DK), screw(123,29), screw(123,47));
+set('AA-12',4,34, trig(124,50), grip(140,49,BK,30), barrel(4,54,34,11), R(12,22,5,7,DK), box(50,23,112,28,'#46545e',6), rail(66,21,80), vents(56,28,3), O(98,68,21,DK), O(98,68,14,GUN), O(98,68,4,SILVER), ln('M98 50v36M80 68h36M85 55l26 26M111 55l-26 26','black',1.200,.45), port(122,31,28), fsight(52,23), rsight(148,20), P_('M162 25h35v40h-19l-16-17z',DK), R(194,25,5,40,BK), screw(60,45), screw(154,45));
+set('UZI',54,31, trig(122,47), grip(144,46,BK,33), magS(156,75,13,20), barrel(54,86,31,8), box(82,22,80,25,GUN,4), R(98,17,42,5,DK), O(119,18,4,SILVER), rail(84,21,14), port(122,28,26), fsight(84,22), rsight(150,21), ln('M90 40h40','black',1.400,.5), stockF(160,28), screw(90,29), screw(155,42));
+set('MP5',34,31, trig(126,47), grip(146,45,BK,31), magC(100,46,DK,40), barrel(34,70,31,7), box(62,23,52,20,DK,9), vents(69,28,4), box(110,23,50,22,GUN), box(76,17,74,6,STEEL,3), O(76,17,6,DK), O(76,17,2,SILVER), rsight(140,17), port(120,28,24), stockS(156,25), screw(114,40), screw(152,40));
+set('P90',46,32, barrel(46,78,32,6), P_('M74 24h112v30q-11 19-29 4-8 27-32 19l-10-27-41-11z','#46545e'), hi(76,26,106), '<rect x="84" y="11" width="80" height="13" rx="5" fill="#b08a7a"'+S_+'/>', ln('M92 14v7M100 14v7M108 14v7M116 14v7M124 14v7M132 14v7M140 14v7M148 14v7M156 14v7',GOLD,3,.85), trig(108,47), box(102,3,32,8,BK,3), '<circle cx="104" cy="7" r="2.500" fill="#ff1744"/>', ln('M150 36q14 6 26 0','black',1.600,.45), screw(92,32), screw(178,32), O(160,45,4,DK));
+set('FAMAS',5,33, barrel(5,66,33,6), ln('M22 36l-9 41M31 36l-1 14','#05070a',4), box(60,25,132,28,OLIVE,4), ln('M74 25V12h80l10 13','#05070a',8), ln('M74 25V12h80l10 13',DK,5), trig(100,53), grip(118,52,BK,30), magS(150,53,16,31), vents(68,31,4), port(146,31,24), R(192,23,6,34,BK), fsight(80,9), screw(66,48), screw(186,48));
+set('AUG',3,33, barrel(3,72,32,6), box(32,35,7,14,DK), P_('M70 23h90l33 5v33h-30l-13-10h-54l-26-13z',TAN), hi(72,25,86), scope(92,4,56), R(108,18,6,6,DK), R(132,18,6,6,DK), box(90,37,9,39,DK,3), trig(108,51), grip(126,50,DK,24), magS(152,52,17,40,'#96a5ad'), port(150,31,24), R(192,28,6,34,BK), screw(80,32), screw(186,52));
+set('SCAR-H',4,34, trig(126,48), grip(146,46,BK,31), magS(108,47,21,37), barrel(4,56,34,7), fsight(36,31), box(50,24,76,23,TAN), vents(58,33,6), box(122,22,42,27,'#967245'), rail(58,22,102), rsight(146,20), fsight(62,20), port(128,28,26), P_('M162 27h35v35h-14l-5-14-16-6z',TAN), R(194,27,5,35,BK), screw(114,43), screw(156,43), ln('M58 28h60','black',1.200,.4));
+set('DMR',3,35, trig(124,47), grip(144,46,BK,30), magS(112,46,19,24), barrel(3,96,35,6), box(58,31,36,9,DK), vents(62,32,3), box(92,27,66,20,GUN), rail(96,25,58), scope(98,9,56), port(120,32,22), P_('M156 28l41 6v34h-15l-27-22z',TAN), R(194,34,5,34,BK), screw(98,42), screw(150,42));
+set('Sniper',2,40, trig(124,50), grip(144,50,DK,26), magS(108,52,17,18), barrel(2,90,40,6), P_('M80 33h76l41 10v30l-29 2-22-22H80z','#3f7d3a'), hi(82,35,72), ln('M54 43l-11 40M62 43l9 40','#05070a',4), scope(76,11,88), R(96,25,6,9,DK), R(138,25,6,9,DK), ln('M146 38l12 13','#05070a',4), O(159,52,4,SILVER), R(194,43,5,30,BK), screw(88,46), screw(168,62));
+set('AWM',2,36, trig(122,49), magS(100,48,19,18), barrel(2,100,36,7), P_('M70 29h94l34 10v33h-34l-9-15h-14v10l-20 2-10-16-41-8z','#46732b'), hi(72,31,88), ln('M50 40l-13 44M58 40l1 44M66 40l13 44','#05070a',3.500), scope(68,5,98), R(96,19,7,10,DK), R(138,19,7,10,DK), ln('M140 36l12 14','#05070a',4), O(153,51,4,SILVER), box(154,28,30,10,BK,4), R(195,38,4,35,BK), screw(84,42), screw(184,60), '<ellipse cx="166" cy="54" rx="11" ry="5" fill="#10151a"/>');
+set('Rocket',4,38, P_('M4 38l26-19v38z','#e53935'), R(27,31,12,14,SILVER), box(36,27,126,23,OLIVE,5), R(58,25,8,27,GOLD), R(140,25,8,27,DK), P_('M160 27l36-13v49l-36-13z',DK), ln('M172 24v29M184 20v37','black',1.600,.5), box(90,13,28,14,DK,3), '<circle cx="93" cy="20" r="3.500" fill="#29b6f6"/>', trig(88,50), grip(108,50,BK,30), grip(128,50,DK,24), screw(46,38), screw(154,38));
+set('M79 Launcher',20,34, trig(118,49), stockW(142,29,WOOD), barrel(20,122,34,25,OLIVE,0), R(20,19,11,30,DK), '<ellipse cx="22" cy="34" rx="2.500" ry="9" fill="black"/>', R(58,20,7,28,DK), box(68,46,42,11,WOOD2,4), R(78,10,5,13,DK), ln('M76 10h10','#05070a',3), box(116,21,30,29,DK,6), O(131,36,5.500,GOLD), screw(122,45), screw(140,27));
+set('Crossbow',20,35, P_('M40 6q46 29 0 58l-6-5q33-24 0-48z',DK), ln('M37 9l66 26-66 26','#eceff1',1.300), box(52,36,104,12,OLIVE,3), R(20,33,108,4,TAN), P_('M14 35l15-8v16z',SILVER), P_('M112 33l12-7v7zM112 37l12 7v-7z','#e53935'), scope(94,15,44), trig(116,48), grip(136,47,BK,30), stockW(154,34,OLIVE), ln('M52 48q-12 16 8 18','#05070a',4), screw(64,42), screw(146,42));
+set('Plasma Blaster',16,35, P_('M16 35l20-12v24z','#00e5ff'), box(32,26,44,19,SILVER,9), O(48,35,7,'#00e5ff'), O(65,35,7,'#00e5ff'), P_('M72 20h82l22 14-8 20-92 2z','#1565c0'), hi(74,22,78), R(86,27,54,11,'#0b1a2e',5), R(90,29.500,40,6,'#18ffff',3), ln('M84 46h70','#18ffff',2,.8), trig(114,55), grip(140,53,DK,28), P_('M166 24l29-8-10 34z','#00e5ff'), box(100,10,36,10,DK,4), screw(78,49), screw(162,44));
+set('Railgun',4,36, box(4,23,116,10,STEEL), box(4,40,116,10,STEEL), R(14,33,104,7,'#d500f9'), ln('M16 36.500h98','white',1.600,.8), box(28,19,9,35,DK,2), box(58,19,9,35,DK,2), box(88,19,9,35,DK,2), P_('M114 18h54l25 16v18l-25 6h-54z','#4527a0'), hi(116,20,50), O(140,37,11,'#d500f9'), O(140,37,5,'#f3e5f5'), rail(122,16,36), trig(116,58), grip(142,57,BK,28), box(170,38,18,9,DK), screw(120,50), screw(178,31));
+})();
 GUNS.forEach(g=>{ g.auto=1; g.y=g.y||{'Pistol':33,'AK-47':35.5,'M4':36,'SMG':35,'LMG':36.5,'Vector':38,'Minigun':37.5,'Revolver':33.5,'Shotgun':32,'Sniper':40.5,'Rocket':38}[g.n]; });
 GUNS[0].dmg=10; GUNS[0].mag=30; GUNS.forEach(g=>{ g.d0=g.dmg; g.m0=g.mag; });
 var wallet={coins:0,bolt:0,spinDay:'',own:['AK-47'],eq:1,day:'',up:{},inv:{},skin:'normal',skins:['normal'],mis:{}};
@@ -1658,10 +1720,13 @@ function build(art,skin){
   const img=new Image(), token=build.n=(build.n||0)+1;
   img.onload=()=>{
     if(token!==build.n) return;
-    const base=cnv(), b=base.getContext('2d'); b.drawImage(img,0,0,520,281); paintSkin(b,skin);
-    model3=solid(base); lookNow=skin; $('gun3d').style.filter='drop-shadow(0 0 9px '+GLOW[skin]+')'; turnGun();
+    const mk=()=>{ const c=document.createElement('canvas'); c.width=760; c.height=399; return c; };
+    const base=mk(), b=base.getContext('2d'); b.drawImage(img,0,0,760,399);
+    b.save(); b.scale(760/520,760/520); b.globalAlpha=.45; paintSkin(b,skin); b.restore();
+    const dark=mk(), d=dark.getContext('2d'); d.drawImage(base,0,0); d.globalCompositeOperation='source-atop'; d.fillStyle='rgba(0,0,0,.68)'; d.fillRect(0,0,760,399);
+    model3={base:base,dark:dark}; lookNow=skin; $('gun3d').style.filter='drop-shadow(0 0 7px '+GLOW[skin]+')'; turnGun();
   };
-  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -4 200 108" width="520" height="281">'+body+'</svg>');
+  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -2 200 105" width="760" height="399">'+body+'</svg>');
 }
 function drawShop(){
   const i=ORDER[view], g=GUNS[i], own=wallet.own.includes(g.n), look=preview||wallet.skin;
@@ -1682,26 +1747,15 @@ function drawShop(){
 }
 function turnGun(){
   const cv=$('gun3d'), x=cv.getContext&&cv.getContext('2d'); if(!x||!model3) return;
-  const a=spin*Math.PI/180, c=Math.cos(a), sn=Math.sin(a), ac=Math.abs(c), art=Math.max(0,Math.min(1,(ac-.12)/.6)), K=1.3;
-  x.setTransform(1,0,0,1,0,0); x.globalCompositeOperation='source-over'; x.globalAlpha=1; x.clearRect(0,0,cv.width,cv.height);
-  const list=model3.runs.map(r=>[r,(r.x+r.w/2-260)]).sort((p,q)=>(p[1]-q[1])*sn);
-  for(const [r,cx] of list){
-    const w=Math.max(2,Math.round(2*K*Math.hypot(r.w/2*c,r.T*sn))), mid=cv.width/2+cx*c*K, l=Math.round(mid-w/2);
-    const y=Math.round(cv.height/2+(r.y-140)*K), h=Math.round(cv.height/2+(r.y+2-140)*K)-y;
-    x.fillStyle=r.col; x.fillRect(l,y,w,h);
-    if(art>0){
-      x.globalAlpha=art;
-      if(c<0){ x.save(); x.translate(mid,0); x.scale(-1,1); x.drawImage(model3.base,r.x,r.y,r.w,2,-w/2,y,w,h); x.restore(); }
-      else x.drawImage(model3.base,r.x,r.y,r.w,2,l,y,w,h);
-      x.globalAlpha=1;
-    }
-    x.globalAlpha=1-art*.35; x.drawImage(shade,0,0,64,1,l,y,w,h); x.globalAlpha=1;
-    const v=.5-r.l; x.fillStyle=v>0?'rgba(255,255,255,'+(v*.34)+')':'rgba(0,0,0,'+(-v*.6)+')'; x.fillRect(l,y,w,h);
-  }
+  if(cv.width!==760||cv.height!==399){ cv.width=760; cv.height=399; }
+  const a=Math.sin(spin*Math.PI/180)*38*Math.PI/180, c=Math.cos(a), sn=Math.sin(a), w=760*c;
+  x.setTransform(1,0,0,1,0,0); x.globalCompositeOperation='source-over'; x.clearRect(0,0,760,399);
+  for(let d=12;d>0;d-=2) x.drawImage(model3.dark,(760-w)/2-d*sn*2.2,0,w,399);
+  x.drawImage(model3.base,(760-w)/2,0,w,399);
   if(lookNow!=='normal'){   // महँगी skin पर दौड़ती चमक
-    x.setTransform(1,0,0,1,0,0); x.globalCompositeOperation='source-atop';
-    const p=(Date.now()/1600%1)*1.6-.3, W2=cv.width, g=x.createLinearGradient(W2*(p-.1),0,W2*(p+.1),80);
-    g.addColorStop(0,'#fff0'); g.addColorStop(.5,'#ffffffaa'); g.addColorStop(1,'#fff0'); x.fillStyle=g; x.fillRect(0,0,W2,cv.height);
+    x.globalCompositeOperation='source-atop';
+    const p=(Date.now()/1600%1)*1.6-.3, g=x.createLinearGradient(760*(p-.1),0,760*(p+.1),90);
+    g.addColorStop(0,'#fff0'); g.addColorStop(.5,'#ffffff99'); g.addColorStop(1,'#fff0'); x.fillStyle=g; x.fillRect(0,0,760,399);
     x.globalCompositeOperation='source-over';
   }
 }
