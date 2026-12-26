@@ -350,6 +350,14 @@ h1{animation:glow 1.5s ease-in-out infinite alternate}
 #play[data-fun="zombie"] button,#play[data-fun="zombie"] #wave,#play[data-fun="zombie"] #radar,#play[data-fun="zombie"] #hud{z-index:6}
 body:has(#play[data-fun="zombie"]) video{filter:brightness(.35)}
 .foe.zombie svg{filter:drop-shadow(0 0 6px #76ff03)}
+#funCards button{min-width:0;font-size:12px!important}
+#menu #helpBtn{right:224px;width:44px;padding:0;background:#455a64}
+#tut{position:fixed;inset:0;z-index:50;background:#000c;display:flex;align-items:center;justify-content:center}#tut.hide{display:none}
+#tut div{width:min(420px,90vw);background:linear-gradient(#232c40,#10141c);border:2px solid #ffd600;border-radius:18px;padding:12px 18px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
+#tut b{font-size:44px}#tut p{font-size:14px}#tut span{display:flex;gap:12px}#tut button{width:auto;margin:0;padding:8px 24px}#tutSkip{background:#37474f}
+.foe.ghost svg{filter:drop-shadow(0 0 10px #b388ff)}
+#play[data-fun="ghost"]::after{content:"";position:absolute;inset:0;pointer-events:none;background:#12002688}
+#play[data-fun="defend"] #fwd,#play[data-fun="defend"] #back{display:none}
 </style>
 </head>
 <body>
@@ -389,7 +397,7 @@ body:has(#play[data-fun="zombie"]) video{filter:brightness(.35)}
   <div id="coinMenu"></div>
   <button class="round" id="spinMenu" aria-label="Spin">🎡</button>
   <button class="round" id="misMenu" aria-label="Mission">📋</button>
-  <small id="ver">Version 28</small>
+  <small id="ver">Version 29</small>
   <p id="status"></p>
 </div>
 <div class="screen page hide" id="modes">
@@ -1936,6 +1944,89 @@ tags=function(){
     return '<div class="hat" style="left:'+sx+'px;top:'+sy+'px;width:'+s+'px">'+g+'</div>'; }).join('');
 };
 document.querySelectorAll('[data-l]').forEach(e=>e.addEventListener('click',funLabel)); funLabel();
+</script>
+<script>
+// ===== Version 29: भूत mode, घर बचाओ, डरावनी आवाज़, tutorial =====
+Object.assign(FUNS,{ghost:['👻','Ghost Hunt','भूत पकड़ो','Invisible ghosts: use radar and sound','भूत दिखते नहीं: radar और आवाज़ से ढूँढो','#b388ff'],
+  defend:['🛡️','Defend Base','घर बचाओ','Stop 15 enemies before they reach you','15 दुश्मनों को पास आने से पहले रोको','#00bcd4']});
+const GHOST=fsv('0 0 100 100','<path d="M18 92V44Q18 8 50 8t32 36v48l-11-9-10 9-11-9-11 9-10-9z" fill="#e8eaf6" stroke="#7c4dff" stroke-width="3"/><ellipse cx="38" cy="40" rx="7" ry="10" fill="#12001f"/><ellipse cx="62" cy="40" rx="7" ry="10" fill="#12001f"/><ellipse cx="50" cy="63" rx="8" ry="12" fill="#12001f"/>');
+let tower=100, nextSound=0;
+const lvStartB=lvStart;
+lvStart=function(){
+  lvStartB(); tower=100;
+  if(practice!=='level') return;
+  if(FUN==='ghost') goal={s:0,d:8,mult:1,bosses:[]};
+  if(FUN==='defend') goal={s:0,d:15,mult:1,bosses:[]};
+};
+const addFoeB=addFoe;
+addFoe=function(kind,tier){
+  addFoeB(kind,tier);
+  if(FUN!=='ghost' && FUN!=='defend') return;
+  const f=foes[foes.length-1];
+  f.el.classList.remove('treasure'); f.still=false;
+  if(FUN==='ghost'){ f.el.firstElementChild.outerHTML=GHOST; f.hp=f.max=48; f.size=3.4; f.elev=-2+Math.random()*12; f.next=Infinity; }
+  else { f.el.firstElementChild.outerHTML=DRONE; f.el.classList.remove(FUN); f.hp=f.max=30; f.size=2; f.elev=Math.random()*6-1; f.next=Infinity; const a=Math.random()*2*Math.PI; f.x=pos.x+Math.sin(a)*32; f.z=pos.z+Math.cos(a)*32; f.dist=32; }
+};
+const funHudB=funHud;
+funHud=function(){
+  if(FUN==='ghost') return '👻 '+got.d+'/8';
+  if(FUN==='defend') return '🛡️ '+T('Base','घर')+' '+tower+' · '+got.d+'/15<div class="bar"><i style="width:'+tower+'%;background:#00e5ff"></i></div>';
+  return funHudB();
+};
+const lvWonB=lvWon;
+lvWon=function(){
+  if(FUN!=='ghost' && FUN!=='defend') return lvWonB();
+  if(!paid){ paid=true; earn(150); }
+};
+// किस तरफ़ से आवाज़ आ रही है
+function voice(f,kind){
+  if(!audio || !audio.createStereoPanner) return;
+  const t=audio.currentTime, o=audio.createOscillator(), l=audio.createOscillator(), lg=audio.createGain(), g=audio.createGain(), p=audio.createStereoPanner(), fl=audio.createBiquadFilter();
+  const vol=Math.max(.03,Math.min(.5,5/f.dist))*opts.vol/100, rel=turn(f.az-look().yaw)*Math.PI/180;
+  p.pan.value=Math.sin(rel);
+  if(kind==='ghost'){ o.type='sine'; o.frequency.setValueAtTime(420,t); o.frequency.linearRampToValueAtTime(700,t+.5); o.frequency.linearRampToValueAtTime(330,t+1); l.frequency.value=7; lg.gain.value=30; fl.frequency.value=2000; }
+  else { o.type='sawtooth'; o.frequency.setValueAtTime(95,t); o.frequency.linearRampToValueAtTime(55,t+.9); l.frequency.value=22; lg.gain.value=18; fl.frequency.value=600; }
+  l.connect(lg).connect(o.frequency);
+  g.gain.setValueAtTime(.001,t); g.gain.linearRampToValueAtTime(vol,t+.15); g.gain.exponentialRampToValueAtTime(.001,t+1);
+  o.connect(fl).connect(g).connect(p).connect(audio.destination); o.start(t); l.start(t); o.stop(t+1); l.stop(t+1);
+}
+setInterval(()=>{
+  if(practice!=='level' || S.phase!=='play' || !alive()) return;
+  const now=Date.now();
+  if((FUN==='zombie'||FUN==='ghost') && now>nextSound && foes.length){
+    const f=foes.reduce((a,b)=>a.dist<b.dist?a:b); voice(f,FUN); nextSound=now+Math.max(900,f.dist*90);
+  }
+  if(FUN==='ghost') for(const f of foes){ const a=Math.abs(turn(f.az-look().yaw)); f.el.style.opacity=a<6?.95:a<18?.35:0; }
+  if(FUN==='defend' && now>readyAt && !editing){
+    for(const f of [...foes]){
+      const dx=f.x-pos.x, dz=f.z-pos.z, d=Math.hypot(dx,dz)||1;
+      if(now>frozenTill){ f.x-=dx/d*.07; f.z-=dz/d*.07; }
+      if(d<=9.3){ f.el.remove(); foes=foes.filter(x=>x!==f); got.d++; tower=Math.max(0,tower-20); blink('flash',.6); buzz(300); beep(150,.4); }
+    }
+    if(!tower) update(()=>{ S.p[me].hp=0; });
+    else if(got.d>=goal.d && !foes.length) update(()=>{ S.p[1].hp=0; });
+  }
+},60);
+
+// पहली बार खेलने वालों के लिए
+const TIPS=[['📱','Turn around','घूमो','Move your phone to look all around you. You can also drag with a finger.','चारों तरफ़ देखने के लिए phone घुमाओ। उंगली से भी खींच सकते हो।'],
+  ['🎯','Aim and shoot','निशाना और गोली','Put the circle on the enemy and hold FIRE.','गोल निशान दुश्मन पर रखो और FIRE दबाए रखो।'],
+  ['🚶','Move and reload','चलो और reload','⬆ ⬇ to walk. Tap RELOAD when bullets run out.','चलने के लिए ⬆ ⬇ । गोली खत्म हो तो RELOAD दबाओ।'],
+  ['📡','Watch the radar','radar देखो','Dots show where enemies are. Red lines show who is shooting you.','बिंदु बताते हैं दुश्मन कहाँ है। लाल रेखा बताती है गोली कहाँ से आई।']];
+document.body.insertAdjacentHTML('beforeend','<div id="tut" class="hide"><div></div></div>');
+let tip=0;
+function drawTip(){
+  const t=TIPS[tip];
+  $('tut').firstElementChild.innerHTML='<b>'+t[0]+'</b><h3>'+T(t[1],t[2])+'</h3><p>'+T(t[3],t[4])+'</p><small>'+(tip+1)+' / '+TIPS.length+'</small><span><button id="tutSkip">'+T('Skip','छोड़ो')+'</button><button id="tutNext">'+(tip===TIPS.length-1?T('Start!','शुरू!'):T('Next','आगे'))+'</button></span>';
+}
+function tutorial(){ tip=0; drawTip(); $('tut').classList.remove('hide'); }
+$('tut').onclick=e=>{
+  if(e.target.id==='tutNext' && tip<TIPS.length-1){ tip++; drawTip(); return beep(700,.08); }
+  if(e.target.id==='tutNext' || e.target.id==='tutSkip'){ $('tut').classList.add('hide'); wallet.tut=1; saveWallet(); }
+};
+$('gear').insertAdjacentHTML('afterend','<button class="round" id="helpBtn" aria-label="Help">❓</button>');
+$('helpBtn').onclick=tutorial;
+if(!wallet.tut) tutorial();
 </script>
 </body>
 </html>
