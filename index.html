@@ -346,8 +346,10 @@ h1{animation:glow 1.5s ease-in-out infinite alternate}
 .hat{position:absolute;transform:translate(-50%,-72%);pointer-events:none}.hat svg{width:100%;display:block;filter:drop-shadow(0 0 8px #ffd600)}
 .foe.fun .bar{display:block}.foe.treasure .bar{display:none}.foe.dragon svg{filter:drop-shadow(0 0 18px #ff3d00)}
 .dragon .wing{transform-origin:80px 46px;animation:flap .35s ease-in-out infinite alternate}@keyframes flap{to{transform:scaleY(.55)}}
-#play[data-fun="zombie"]::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 50%,#0000 14%,#000000b0 34%,#000000f2 62%)}
+#play[data-fun="zombie"]::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 50%,#00000066 5%,#000000dd 19%,#000000fd 36%,#000 52%)}
 #play[data-fun="zombie"] button,#play[data-fun="zombie"] #wave,#play[data-fun="zombie"] #radar,#play[data-fun="zombie"] #hud{z-index:6}
+body:has(#play[data-fun="zombie"]) video{filter:brightness(.35)}
+.foe.zombie svg{filter:drop-shadow(0 0 6px #76ff03)}
 </style>
 </head>
 <body>
@@ -387,7 +389,7 @@ h1{animation:glow 1.5s ease-in-out infinite alternate}
   <div id="coinMenu"></div>
   <button class="round" id="spinMenu" aria-label="Spin">🎡</button>
   <button class="round" id="misMenu" aria-label="Mission">📋</button>
-  <small id="ver">Version 27</small>
+  <small id="ver">Version 28</small>
   <p id="status"></p>
 </div>
 <div class="screen page hide" id="modes">
