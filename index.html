@@ -429,7 +429,7 @@ body:has(#play[data-fun="zombie"]) video{filter:brightness(.35)}
   <div id="coinMenu"></div>
   <button class="round" id="spinMenu" aria-label="Spin">🎡</button>
   <button class="round" id="misMenu" aria-label="Mission">📋</button>
-  <small id="ver">Version 32</small>
+  <small id="ver">Version 33</small>
   <p id="status"></p>
 </div>
 <div class="screen page hide" id="modes">
@@ -527,7 +527,28 @@ const GUNS=[
  {n:'Sniper',tip:2,dmg:60,gap:700,mag:6,zoom:4,snd:1400,art:art(RC(2,38,100,5,K),RC(2,34,14,13,K),RC(78,12,78,15,K,7),RC(70,9,14,21,D,4),RC(150,10,14,19,D,4),RC(96,27,6,9,K),RC(134,27,6,9,K),Q('M80 36h76l42 10v30l-30 2-22-22H80z','#2e7d32'),RC(108,56,18,20,K),Q('M50 43l-10 40h6l10-38z',D))},
  {n:'Rocket',tip:4,dmg:60,gap:900,mag:3,zoom:1.6,snd:250,art:art(Q('M4 38l30-22v44z','#e53935'),RC(34,26,130,24,'#556b2f',5),Q('M162 26l34-12v48l-34-12z','#37474f'),RC(56,26,8,24,'#c9a227'),Q('M86 50h16l-2 34H84z',K),Q('M122 50h14l6 26h-16z',K),RC(92,14,26,12,D))}
 ];
-GUNS.forEach(g=>{ g.auto=1; g.y={'Pistol':33,'AK-47':35.5,'M4':36,'SMG':35,'LMG':36.5,'Vector':38,'Minigun':37.5,'Revolver':33.5,'Shotgun':32,'Sniper':40.5,'Rocket':38}[g.n]; });
+
+// ===== Version 33: नई guns. t: rk=rocket, sg=shotgun, sn=sniper; fx: अलग किस्म की आवाज़ =====
+GUNS[8].t='sg'; GUNS[9].t='sn'; GUNS[10].t='rk'; GUNS[8].pump=GUNS[9].pump=1;
+const G_=(n,tip,y,dmg,gap,mag,zoom,price,snd,parts,more)=>GUNS.push(Object.assign({n,tip,y,dmg,gap,mag,zoom,price,sound:snd,art:art(...parts)},more||{}));
+const SIL='#cfd8dc', GLD='#c9a227', OL='#556b2f', TAN='#b08d57', STL='#546e7a', BLU='#0d47a1';
+G_('Glock-18',78,32,3,55,33,1.8,450,[.22,.9,.004,4200,.025,210,.025,.1,2.6],[RC(78,24,80,16,D),RC(86,19,7,5,K),RC(146,20,10,4,K),Q('M116 40h38l14 40h-28l-10-26h-14z',K),Q('M110 40q0 18 20 16v-5q-14 2-14-11z',K),RC(146,78,22,14,D),RC(92,30,30,3,M)]);
+G_('Desert Eagle',60,32,18,260,9,2,1000,[.8,1,.01,2000,.09,105,.09,.3,3.2],[Q('M60 22h98v20H72z',SIL),RC(66,16,86,6,M),RC(64,42,56,8,M),Q('M116 42h42l16 46h-32l-12-30h-14z',D),Q('M108 50q0 16 24 14v-5q-18 2-18-9z',K),RC(100,26,4,12,K),RC(108,26,4,12,K),RC(116,26,4,12,K),C(160,28,4,K)]);
+G_('UZI',62,31,2,32,50,1.8,650,[.2,.85,.004,2800,.028,170,.03,.09,3],[RC(62,28,22,7,K),RC(82,22,76,24,D,4),RC(98,16,44,6,K),RC(132,46,16,48,K),Q('M132 46h18l8 28h-16z',D),Q('M158 26h28v6h-22v20h-6z',M),RC(86,28,36,4,STL)]);
+G_('MP5',40,32,3,42,45,2,850,[.3,.85,.005,2500,.04,150,.04,.14,2.8],[RC(40,29,30,7,K),RC(66,23,48,19,D,8),RC(112,24,48,20,K),C(78,18,6,K),Q('M96 42q-2 22-18 40l14 7q16-20 18-47z',D),Q('M138 44h16l8 30h-16z',K),Q('M160 26h32v32h-8V38h-24z',D)]);
+G_('P90',52,31,2,33,100,1.8,1100,[.2,.9,.004,4800,.02,220,.02,.09,2.4],[RC(52,28,26,6,K),Q('M76 24h108v30q-10 18-28 4-8 26-30 18l-10-26-40-10z','#37474f'),RC(84,12,78,12,'#8d6e63',5),RC(100,6,34,6,K),Q('M116 50q4 20 18 14l-4-14z',K),RC(92,28,70,3,M)]);
+G_('FAMAS',8,33,3,40,45,2.3,1300,[.42,1,.006,3400,.045,165,.05,.18,3],[RC(8,30,58,6,K),Q('M22 36l-8 40h6l8-38z',D),Q('M60 24h128v28h-30l-8 8h-22l-6-10-62-6z',OL),Q('M72 24v-12h82l8 12h-10l-4-6H80v6z',K),Q('M112 50h16l-4 34h-16z',K),Q('M144 56h15l8 26h-16z',D),RC(68,30,40,4,K)]);
+G_('AUG',6,33,4,55,45,3,1600,[.5,1,.007,2200,.06,135,.07,.2,3.1],[RC(6,30,70,6,K),RC(34,28,8,10,D),Q('M70 24h90l30 4v34h-30l-12-10H96l-26-14z',TAN),RC(94,6,56,13,K,6),RC(108,18,8,8,K),RC(134,18,8,8,K),RC(92,42,8,34,K),Q('M148 50h16l6 36h-18z','#7f8c8d'),Q('M122 46q0 22 24 20v-14z',K)]);
+G_('SCAR-H',6,34,5,70,40,2.5,1900,[.6,1,.008,1700,.08,105,.1,.24,3.6],[RC(6,31,50,7,K),RC(8,26,8,16,D),RC(52,24,74,22,TAN),RC(120,22,42,26,'#8d6e47'),RC(60,16,100,8,K),RC(132,6,20,10,D),Q('M110 46h20l-2 36h-20z',D),Q('M140 46h16l8 30h-17z',K),Q('M160 26h34l2 36h-14l-4-14-18-6z',TAN),RC(62,34,44,3,K)]);
+G_('Double Barrel',8,34,50,600,2,1.5,1400,[1.1,1,.016,900,.19,58,.2,.32,4.2],[RC(8,26,114,10,STL),RC(8,37,114,10,STL),RC(12,23,6,4,GLD),Q('M62 47h52l-6 12H70z',W),RC(118,24,28,28,K,6),C(130,34,4,GLD),Q('M142 28l52 22-6 34-22-2-28-32z','#6d3b12'),Q('M128 52h12l4 20h-13z',K)],{t:'sg'});
+G_('AA-12',8,34,18,200,20,1.6,2800,[.55,.95,.012,1000,.11,75,.12,.24,4],[RC(8,29,46,11,K),RC(8,24,12,20,D),RC(52,20,108,30,'#37474f',6),RC(70,12,70,8,K),C(98,66,21,D),C(98,66,9,STL),Q('M134 50h17l7 30h-17z',K),Q('M158 24h34v40h-18l-16-16z',D),RC(58,28,30,4,M)],{t:'sg'});
+G_('DMR',4,35,30,300,12,3.5,2000,[1,1.1,.01,1600,.11,100,.12,.45,3.4],[RC(4,32,92,6,K),RC(4,29,16,12,D),RC(92,27,62,19,'#455a64'),RC(96,9,56,12,K,6),RC(108,19,6,9,K),RC(138,19,6,9,K),Q('M114 46h16l2 24h-18z',K),Q('M144 46h15l8 28h-16z',D),Q('M154 28l42 6v34h-16l-26-22z',TAN)],{t:'sn'});
+G_('AWM',2,36,80,1100,5,4.5,3500,[2,1.3,.014,1000,.19,66,.24,.7,4],[RC(2,33,104,6,K),RC(2,29,20,14,D),RC(72,3,90,15,K,7),RC(64,0,16,21,D,4),RC(156,1,14,19,D,4),RC(100,18,7,12,K),RC(136,18,7,12,K),Q('M70 29h90l36 10v32h-34l-8-14h-14v10l-20 2-10-16-40-8z','#33691e'),RC(156,44,26,9,K,5),RC(96,48,18,16,K),Q('M50 40l-14 44h7l14-42zM60 40l10 44h-7L54 40z',D)],{t:'sn',pump:1});
+G_('Crossbow',20,35,45,800,4,2.5,2400,null,[Q('M38 8q44 26 0 54l-6-4q34-24 0-46z',D),Q('M36 10l44 25-44 25 2-3 36-22-36-22z',SIL),RC(20,33,130,4,TAN),Q('M20 35l14-8v16z',SIL),RC(56,37,100,12,OL),RC(92,18,44,11,K,5),Q('M136 46h16l8 30h-17z',K),Q('M154 36l40 6v30h-16l-24-22z',OL)],{fx:'bow'});
+G_('M79 Launcher',22,34,45,700,6,1.6,3200,[.7,.15,.02,500,.2,90,.14,.3,2],[RC(22,22,98,26,OL,8),RC(22,20,14,30,K),RC(52,22,8,26,K),RC(116,22,30,28,D,5),C(131,36,5,GLD),Q('M140 26l54 18-4 36-24-2-26-30z',W),Q('M124 50h14l4 24h-15z',K),RC(74,12,6,10,K)],{t:'rk'});
+G_('Plasma Blaster',16,35,6,90,60,2,4000,null,[Q('M16 35l20-12v24z','#00e5ff'),RC(32,26,44,19,SIL,9),C(50,35,6,'#00e5ff'),C(66,35,6,'#00e5ff'),Q('M72 20h82l22 14-8 20-92 2z',BLU),RC(88,27,50,10,'#18ffff',5),Q('M94 56h24l-6 22h-18z',D),Q('M140 54h16l8 28h-17z',K),Q('M166 24l28-8-10 34z','#00e5ff')],{fx:'laser'});
+G_('Railgun',4,35,70,900,4,3.5,5000,null,[RC(4,24,116,8,STL),RC(4,40,116,8,STL),RC(14,32,100,8,'#d500f9'),RC(30,20,8,32,K),RC(60,20,8,32,K),RC(90,20,8,32,K),Q('M114 18h54l24 16v18l-24 6h-54z','#311b92'),C(140,37,11,'#d500f9'),Q('M138 58h17l8 26h-17z',K),RC(124,8,34,10,K)],{fx:'rail'});
+GUNS.forEach(g=>{ g.auto=1; g.y=g.y||{'Pistol':33,'AK-47':35.5,'M4':36,'SMG':35,'LMG':36.5,'Vector':38,'Minigun':37.5,'Revolver':33.5,'Shotgun':32,'Sniper':40.5,'Rocket':38}[g.n]; });
 GUNS[0].dmg=10; GUNS[0].mag=30; GUNS.forEach(g=>{ g.d0=g.dmg; g.m0=g.mag; });
 var wallet={coins:0,bolt:0,spinDay:'',own:['AK-47'],eq:1,day:'',up:{},inv:{},skin:'normal',skins:['normal'],mis:{}};
 try{ Object.assign(wallet,JSON.parse(localStorage.getItem('wallet'))||{}); }catch(e){}
@@ -552,8 +573,23 @@ const SND=[
  [1.6,1.2,.012,1200,.14,80,.2,.55,3.5],  // Sniper
  [1.3,0,.01,600,.5,55,.4,.4,2]           // Rocket
 ];
+GUNS.forEach((g,i)=>{ if(i>10) SND[i]=g.sound||[.9,1,.01,1500,.1,100,.1,.3,3]; });
+// crossbow, plasma, railgun की आवाज़ धमाके जैसी नहीं होती
+function makeFx(kind){
+  const len={bow:.4,laser:.28,rail:.9}[kind], sr=audio.sampleRate, n=Math.floor(sr*len);
+  const buf=audio.createBuffer(1,n,sr), d=buf.getChannelData(0); let ph=0;
+  for(let j=0;j<n;j++){
+    const t=j/sr, w=Math.random()*2-1; let v;
+    if(kind==='bow'){ ph+=6.283*(230-260*t)/sr; v=Math.sin(ph)*Math.exp(-t/.06)+Math.sin(ph*3.02)*.4*Math.exp(-t/.03)+w*.7*Math.exp(-t/.004)+w*.14*Math.exp(-Math.pow((t-.09)/.05,2)); }
+    else if(kind==='laser'){ ph+=6.283*(260+1900*Math.exp(-t/.05))/sr; v=(Math.sin(ph)+.5*Math.sign(Math.sin(ph*.5)))*.6*Math.exp(-t/.09); }
+    else { ph+=6.283*(t<.18?200+9000*t*t*8:70+1600*Math.exp(-(t-.18)/.04))/sr; v=t<.18?Math.sin(ph)*t*4:Math.sin(ph)*Math.exp(-(t-.18)/.2)+w*Math.exp(-(t-.18)/.05); }
+    d[j]=Math.tanh(v*1.6)*.8*Math.min(1,(n-j)/(sr*.03));
+  }
+  return buf;
+}
 const bufs={}; let out=null, vol=null;
 function make(i){
+  if(GUNS[i].fx) return makeFx(GUNS[i].fx);
   const [len,cr,crd,cut,bd,hz,td,echo,drive]=SND[i], sr=audio.sampleRate, n=Math.floor(sr*len);
   const buf=audio.createBuffer(1,n,sr), d=buf.getChannelData(0), k=1-Math.exp(-6.283*cut/sr);
   let lp=0, lp2=0, ph=0, prev=0, tail=0;
@@ -563,19 +599,19 @@ function make(i){
     ph+=6.283*hz*(1+2.5*Math.exp(-t/.012))/sr;
     let v=(w-prev)*cr*.7*Math.exp(-t/crd) + lp2*2.2*Math.exp(-t/bd) + Math.sin(ph)*.9*Math.exp(-t/td);
     v+=tail*echo*3*Math.exp(-t/(len*.3))*Math.min(1,t/.03);
-    if(i===10) v+=lp*1.8*Math.min(1,t/.35)*Math.exp(-Math.max(0,t-.45)/.08);   // rocket की फुफकार
+    if(GUNS[i].t==='rk') v+=lp*1.8*Math.min(1,t/.35)*Math.exp(-Math.max(0,t-.45)/.08);   // rocket की फुफकार
     prev=w;
     d[j]=Math.tanh(v*drive)*.85*Math.min(1,(n-j)/(sr*.03));
   }
   // shotgun की pump और sniper का bolt
-  if(i===8||i===9) for(const at of [len*.55,len*.7]) for(let j=0;j<sr*.03;j++){
+  if(GUNS[i].pump) for(const at of [len*.55,len*.7]) for(let j=0;j<sr*.03;j++){
     const p=Math.floor(sr*at)+j; if(p<n) d[p]+=(Math.random()*2-1)*.35*Math.exp(-j/(sr*.006));
   }
   // तेज़ शुरुआती धमाका, भारी bass और loader की खट
   for(let j=0;j<n;j++){
     const t=j/sr;
-    let v=d[j]+(Math.random()*2-1)*(i===10?0:.7)*Math.exp(-t/.0018)+Math.sin(6.283*hz*.5*t)*.45*Math.exp(-t/(td*1.6));
-    const m=t-Math.min(.075,len*.35); if(m>0 && i!==10) v+=(Math.random()*2-1)*.16*Math.exp(-m/.004);
+    let v=d[j]+(Math.random()*2-1)*(GUNS[i].t==='rk'?0:.7)*Math.exp(-t/.0018)+Math.sin(6.283*hz*.5*t)*.45*Math.exp(-t/(td*1.6));
+    const m=t-Math.min(.075,len*.35); if(m>0 && GUNS[i].t!=='rk') v+=(Math.random()*2-1)*.16*Math.exp(-m/.004);
     d[j]=Math.tanh(v*1.15)*.9*Math.min(1,(n-j)/(sr*.03));
   }
   return buf;
@@ -846,9 +882,9 @@ function fromMuzzle(){
   e.style.setProperty('--r',(Math.atan2(dy,dx)*180/Math.PI-90)+'deg');
 }
 function projectile(g){
-  if(GUNS[g].n==='Rocket'){ addFx('shell rk',ROCKET,450); return fromMuzzle(); }
-  if(GUNS[g].n==='Shotgun') return [[-30,-12],[-12,20],[0,-25],[18,8],[32,-10]].forEach(([x,y])=>{ addFx('shell pel',SHELL,180); fromMuzzle(); const e=$('play').lastElementChild; if(e&&e.style.setProperty){ e.style.setProperty('--x',x+'px'); e.style.setProperty('--y',y+'px'); } });
-  addFx(GUNS[g].n==='Sniper'?'shell snp':'shell b',SHELL,GUNS[g].n==='Sniper'?250:140);
+  if(GUNS[g].t==='rk'){ addFx('shell rk',ROCKET,450); return fromMuzzle(); }
+  if(GUNS[g].t==='sg') return [[-30,-12],[-12,20],[0,-25],[18,8],[32,-10]].forEach(([x,y])=>{ addFx('shell pel',SHELL,180); fromMuzzle(); const e=$('play').lastElementChild; if(e&&e.style.setProperty){ e.style.setProperty('--x',x+'px'); e.style.setProperty('--y',y+'px'); } });
+  addFx(GUNS[g].t==='sn'?'shell snp':GUNS[g].fx==='laser'?'shell b laser':GUNS[g].fx==='rail'?'shell snp rail':'shell b',SHELL,GUNS[g].t==='sn'||GUNS[g].fx==='rail'?250:140);
   fromMuzzle();
 }
 function countdown(){
@@ -946,15 +982,15 @@ function shoot(){
   }
   if(practice==='level'){
     const f=lvAim();
-    if(!f){ if(fxNow||G.n==='Rocket') msg('Miss'); return; }
-    if(f.dist>RANGE){ if(fxNow||G.n==='Rocket') msg('दूर है! आगे बढ़ो ⬆'); return; }
+    if(!f){ if(fxNow||G.t==='rk') msg('Miss'); return; }
+    if(f.dist>RANGE){ if(fxNow||G.t==='rk') msg('दूर है! आगे बढ़ो ⬆'); return; }
     const head=f.kind==='soldier' && Math.abs(f.sy-$('play').offsetHeight/2)<f.h*.12 && Math.abs(f.sx-$('play').offsetWidth/2)<f.w*.1, dmg=head?Math.round(G.dmg*1.5):G.dmg;
-    if(G.n==='Rocket') return void setTimeout(()=>{ if(!alive()) return; addFx('ex',BOOM,600); play(8); buzz(200); hurtFoe(f,dmg); },450);
+    if(G.t==='rk') return void setTimeout(()=>{ if(!alive()) return; addFx('ex',BOOM,600); play(8); buzz(200); hurtFoe(f,dmg); },450);
     if(head && fxNow){ msg('🎯 CRITICAL!'); beep(1800,.1); }
     if(fxNow) addFx('hitfx','<svg viewBox="0 0 100 100">'+star(8,45,15,head?'#ff1744':'#ffea00')+'</svg>',200);
     hurtFoe(f,dmg); return;
   }
-  if(G.n==='Rocket'){   // rocket पहुँचने पर धमाका
+  if(G.t==='rk'){   // rocket पहुँचने पर धमाका
     const d=practice==='drone'?droneAt():null, person=practice==='drone'?null:aimedPerson();
     const target=person?who(person):-1;
     setTimeout(()=>{
@@ -1515,7 +1551,7 @@ $('lvGrid').onclick=async e=>{
 };
 
 // ===== Coins और Gun shop =====
-var PRICE={Pistol:0,'AK-47':500,M4:600,SMG:400,LMG:1200,Vector:800,Minigun:2500,Revolver:700,Shotgun:900,Sniper:1500,Rocket:3000};
+var PRICE={...Object.fromEntries(GUNS.filter(g=>g.price).map(g=>[g.n,g.price])),Pistol:0,'AK-47':500,M4:600,SMG:400,LMG:1200,Vector:800,Minigun:2500,Revolver:700,Shotgun:900,Sniper:1500,Rocket:3000};
 var paid=false, shopFrom='menu';
 function saveWallet(){ try{ localStorage.setItem('wallet',JSON.stringify(wallet)); }catch(e){} $('coinMenu').textContent='🪙 '+wallet.coins+'   ⚡ '+wallet.bolt; }
 // पहले AK-47 free थी, अब शुरू में सिर्फ़ Pistol
@@ -2264,6 +2300,125 @@ lvList=function(){
   }
   $('lvGrid').insertAdjacentHTML('afterbegin',d);
 };
+</script>
+<script>
+// ===== Version 33: साफ़ home screen, ज़्यादा graphics-animation, bomb skins =====
+(()=>{
+const css=document.createElement('style'); css.textContent=`
+#menu{isolation:isolate}
+#menu #bg3{position:absolute;inset:0;z-index:-1;pointer-events:none;margin:0!important}
+#bg3 svg{width:100%;height:100%}
+.beam{transform-origin:50% 100%;animation:sweep 6s ease-in-out infinite alternate}
+@keyframes sweep{from{transform:rotate(-22deg)}to{transform:rotate(22deg)}}
+.tw{animation:tw 1.6s ease-in-out infinite alternate}@keyframes tw{to{opacity:.15}}
+.amb{position:absolute;bottom:-12px;width:5px;height:5px;border-radius:50%;background:#ffb300;box-shadow:0 0 8px 3px #ff6d0099;pointer-events:none;animation:rise 7s linear infinite;z-index:0;margin:0!important}
+@keyframes rise{0%{transform:translate(0,0);opacity:0}15%{opacity:.9}100%{transform:translate(40px,-105vh);opacity:0}}
+#menu h1{background:linear-gradient(100deg,#ffd600 35%,#fff 50%,#ffd600 65%) 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 3px 0 #c62828) drop-shadow(0 0 14px #ff6d0088);animation:shine 2.6s linear infinite}
+@keyframes shine{from{background-position:100% 0}to{background-position:-150% 0}}
+#menu .logo{animation:float 2.4s ease-in-out infinite alternate}@keyframes float{to{transform:translateY(-4px) scale(1.05)}}
+#menu #show{height:58px!important;width:150px}
+#menu #show g{animation:slideIn .5s cubic-bezier(.2,1.5,.4,1)}@keyframes slideIn{from{transform:translateX(60px);opacity:0}}
+#menu #main3{display:grid!important;grid-template-columns:1.4fr 1fr 1fr 1fr!important;gap:10px!important;width:min(94%,640px)!important;max-width:none!important;box-sizing:border-box;padding:0!important}
+#menu #main3 button{min-width:0!important;width:auto!important;margin:0!important}
+#shop .act #bombB{flex:0 0 64px;width:64px;min-width:0;padding:0;font-size:24px;background:linear-gradient(#455a64,#1c262b)}
+#menu #main3 button{position:relative;overflow:hidden;animation:cardIn .5s backwards;border:2px solid #ffffff55}
+#menu #main3 button:nth-child(2){animation-delay:.08s}#menu #main3 button:nth-child(3){animation-delay:.16s}#menu #main3 button:nth-child(4){animation-delay:.24s}
+@keyframes cardIn{from{transform:translateY(40px);opacity:0}}
+#menu #main3 button:first-child{background:linear-gradient(160deg,#ff8a50,#d50000);animation:cardIn .5s backwards,beat 1.6s .6s ease-in-out infinite}
+#menu #main3 button:first-child b{font-size:40px}
+@keyframes beat{50%{box-shadow:0 0 24px 6px #ff5722aa}}
+#menu #main3 button::after{content:'';position:absolute;top:0;bottom:0;width:30%;left:-50%;background:linear-gradient(100deg,transparent,#ffffff55,transparent);animation:glint 3.2s infinite}
+@keyframes glint{60%,100%{left:140%}}
+#menu #moreB{position:absolute;right:14px;top:8px;width:46px;height:46px;padding:0;border-radius:14px;background:#000a;border:2px solid #ffd600;font-size:22px}
+#menu #drawer{position:absolute;right:10px;top:60px;z-index:9;display:flex;flex-direction:column;gap:6px;background:#10141cf5;border:2px solid #ffd600;border-radius:16px;padding:8px;max-height:78%;overflow:auto;animation:cardIn .25s}
+#menu #drawer.hide{display:none}
+#menu #drawer>*{position:static!important;width:190px!important;height:auto!important;min-height:40px;flex:none;border-radius:12px!important;padding:8px 12px!important;margin:0!important;display:flex;align-items:center;gap:10px;font-size:20px;text-decoration:none;color:#fff;box-shadow:none}
+#menu #drawer>.hide{display:none}
+#menu #drawer>*::after{content:attr(data-label);font-size:14px;font-weight:700}
+.screen button{transition:transform .12s,filter .12s}.screen button:active{transform:scale(.93);filter:brightness(1.35)}
+#modes .cards button,#prac button,#guns button,#store button{animation:cardIn .4s backwards}
+#guns button{background:linear-gradient(160deg,#263238,#10151a);border:1px solid #ffd60066}
+.shell.laser{filter:hue-rotate(150deg) saturate(3) drop-shadow(0 0 8px #00e5ff)!important}
+.shell.rail{filter:hue-rotate(250deg) saturate(3) drop-shadow(0 0 10px #d500f9)!important;transform:scale(1.5)}
+.casing{position:absolute;width:9px;height:4px;border-radius:2px;background:linear-gradient(#ffe082,#b8860b);pointer-events:none;animation:casing .55s ease-in forwards}
+@keyframes casing{40%{transform:translate(35px,-40px) rotate(260deg)}100%{transform:translate(70px,80px) rotate(700deg);opacity:0}}
+.toss{position:absolute;left:62%;bottom:0;width:54px;height:54px;pointer-events:none;animation:toss 2s cubic-bezier(.3,.6,.6,1) forwards}
+.toss svg{width:100%;height:100%;animation:spinB .5s linear infinite}
+@keyframes spinB{to{transform:rotate(360deg)}}
+@keyframes toss{0%{left:66%;bottom:0;transform:scale(1.7)}55%{left:52%;bottom:72%;transform:scale(1)}100%{left:49%;bottom:45%;transform:scale(.55)}}
+.ring{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px;border-radius:50%;border:6px solid var(--c);box-shadow:0 0 30px var(--c);pointer-events:none;animation:ring .7s ease-out forwards}
+@keyframes ring{to{transform:scale(7);opacity:0}}
+#bombP{position:absolute;inset:0;background:#000c;z-index:12;display:flex;align-items:center;justify-content:center}
+#bombP.hide{display:none}
+#bombP>div{background:#141b26;border:2px solid #ffd600;border-radius:18px;padding:12px;text-align:center}
+#bombP .row3{display:flex;gap:8px;margin:8px 0}
+#bombP [data-b]{width:92px;padding:8px 4px;border-radius:12px;background:#222c3a;border:2px solid #555;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px}
+#bombP [data-b] svg{width:46px;height:46px}#bombP [data-b].on{border-color:#00e676;box-shadow:0 0 14px #00e67688}
+`; document.head.appendChild(css);
+
+// home: शहर, searchlight और तारे
+const menu=$('menu');
+let city='', stars='';
+for(let x=0,i=0;x<800;i++){ const w=34+(i*37)%40, h=50+(i*53)%110; city+='<rect x="'+x+'" y="'+(360-h)+'" width="'+w+'" height="'+h+'" fill="#05070b"/>';
+  for(let k=0;k<4;k++) city+='<rect class="tw" style="animation-delay:'+((i+k)%6)*.3+'s" x="'+(x+6+(k%2)*14)+'" y="'+(368-h+k*14)+'" width="5" height="6" fill="#ffca28"/>'; x+=w+3; }
+for(let i=0;i<34;i++) stars+='<circle class="tw" style="animation-delay:'+(i%9)*.2+'s" cx="'+(i*211%800)+'" cy="'+(i*67%180)+'" r="'+(1+i%3*.6)+'" fill="#fff"/>';
+const bg=document.createElement('div'); bg.id='bg3';
+bg.innerHTML='<svg viewBox="0 0 800 360" preserveAspectRatio="xMidYMax slice">'+stars+[120,680].map((x,i)=>'<g transform="translate('+x+' 360)"><path class="beam" style="animation-delay:'+(-i*3)+'s" d="M-6 0L-60 -360H60L6 0z" fill="#ffd60018"/></g>').join('')+city+'</svg>';
+menu.appendChild(bg);
+for(const id of ['menu','modes','prac','settings','shop','store']){ const el=$(id); if(!el) continue; for(let i=0;i<10;i++){ const d=document.createElement('i'); d.className='amb'; d.style.left=(i*10+4)+'%'; d.style.animationDelay=-(i*1.3)+'s'; el.appendChild(d); } }
+
+// कम बटन: बाकी सब एक ☰ के अंदर
+const more=document.createElement('button'); more.id='moreB'; more.textContent='☰'; more.setAttribute('aria-label','Menu');
+const drawer=document.createElement('div'); drawer.id='drawer'; drawer.className='hide';
+const items=[['misMenu','Missions','मिशन'],['spinMenu','Spin','Spin घुमाओ'],['helpBtn','How to play','कैसे खेलें'],['apk','Download app','App download'],['gear','Settings','Settings']];
+items.forEach(([id])=>{ const el=$(id); if(el) drawer.appendChild(el); });
+menu.appendChild(more); menu.appendChild(drawer);
+more.onclick=e=>{ e.stopPropagation(); items.forEach(([id,en,hi])=>{ const el=$(id); if(el) el.dataset.label=T(en,hi); }); drawer.classList.toggle('hide'); beep(700,.06); };
+document.addEventListener('click',e=>{ if(e.target!==more) drawer.classList.add('hide'); });
+
+// गोली चलने पर खाली खोखा उछलता है
+let lastCase=0;
+const projB=projectile;
+projectile=function(g){
+  projB(g);
+  if(GUNS[g].fx||GUNS[g].t==='rk'||Date.now()-lastCase<110) return;
+  lastCase=Date.now();
+  const c=document.createElement('i'); c.className='casing'; c.style.left='68%'; c.style.top='72%'; $('play').appendChild(c); setTimeout(()=>c.remove(),600);
+};
+
+// bomb skins
+const bomb=(body,line,extra)=>'<svg viewBox="0 0 80 80"><ellipse cx="37" cy="48" rx="24" ry="27" fill="'+body+'" stroke="#000" stroke-width="3"/><path d="M15 40h44M14 56h46M29 23v50M46 23v50" stroke="'+line+'" stroke-width="3"/><rect x="28" y="12" width="18" height="12" rx="3" fill="#90a4ae" stroke="#000" stroke-width="2"/><path d="M44 15q20-4 18 20" fill="none" stroke="#cfd8dc" stroke-width="5"/>'+(extra||'')+'<ellipse cx="28" cy="38" rx="6" ry="10" fill="#fff5"/></svg>';
+const BOMBS={
+  army:['Army',0,'#8bc34a',bomb('#558b2f','#33691e')],
+  gold:['Gold',300,'#ffd600',bomb('#ffc107','#8d6e00','<path d="M37 36l4 9 10 1-8 7 3 10-9-6-9 6 3-10-8-7 10-1z" fill="#fff8e1"/>')],
+  ice:['Ice',500,'#40c4ff',bomb('#4fc3f7','#e1f5fe','<path d="M37 34v28M25 41l24 14M49 41L25 55" stroke="#fff" stroke-width="4"/>')],
+  toxic:['Skull',800,'#76ff03',bomb('#212121','#76ff03','<circle cx="37" cy="47" r="12" fill="#eee"/><circle cx="32" cy="46" r="3.500"/><circle cx="42" cy="46" r="3.500"/><rect x="31" y="56" width="12" height="7" fill="#eee"/>')],
+  lava:['Lava',1200,'#ff3d00',bomb('#4e1500','#ff6d00','<path d="M22 58l10-14 6 8 8-18 6 22" fill="none" stroke="#ffea00" stroke-width="4"/>')]
+};
+wallet.bombs=wallet.bombs||['army']; if(!BOMBS[wallet.bomb]) wallet.bomb='army';
+const nadeClick=$('nade').onclick;
+$('nade').onclick=()=>{
+  const before=nades; nadeClick();
+  if(nades===before) return;
+  const [, ,col,pic]=BOMBS[wallet.bomb];
+  [...$('play').querySelectorAll('.bomb')].forEach(e=>e.remove());
+  addFx('toss',pic,2000);
+  setTimeout(()=>{ if(S.phase!=='play') return; const r=document.createElement('i'); r.className='ring'; r.style.setProperty('--c',col); $('play').appendChild(r); setTimeout(()=>r.remove(),750); sparks($('play').offsetWidth/2,$('play').offsetHeight/2,true); },2000);
+};
+
+const pop_=document.createElement('div'); pop_.id='bombP'; pop_.className='hide'; $('shop').appendChild(pop_);
+function drawBombs(note){
+  pop_.innerHTML='<div><b>💣 '+T('Bomb skins','Bomb की skin')+' · 🪙 '+wallet.coins+'</b><div class="row3">'+Object.entries(BOMBS).map(([k,[n,c,,pic]])=>'<button data-b="'+k+'" class="'+(wallet.bomb===k?'on':'')+'">'+pic+n+'<span>'+(wallet.bomb===k?'✅':wallet.bombs.includes(k)?T('Use','लगाओ'):'🪙 '+c)+'</span></button>').join('')+'</div><small>'+(note||T('Look only, same damage','सिर्फ़ रूप बदलता है, damage वही'))+'</small><br><button id="bombX">'+T('Close','बंद करो')+'</button></div>';
+}
+pop_.onclick=e=>{
+  if(e.target.id==='bombX') return pop_.classList.add('hide');
+  const b=e.target.closest('[data-b]'); if(!b) return; const k=b.dataset.b, price=BOMBS[k][1];
+  if(!wallet.bombs.includes(k)){ if(wallet.coins<price){ beep(200,.2); return drawBombs(T('Need '+(price-wallet.coins)+' more coins',(price-wallet.coins)+' coins कम हैं')); } wallet.coins-=price; wallet.bombs.push(k); }
+  wallet.bomb=k; saveWallet(); drawShop(); drawBombs(); beep(1300,.2);
+};
+const bb=document.createElement('button'); bb.id='bombB'; bb.textContent='💣'; bb.onclick=()=>{ drawBombs(); pop_.classList.remove('hide'); beep(700,.06); };
+$('upBtn').after(bb);
+})();
 </script>
 </body>
 </html>
