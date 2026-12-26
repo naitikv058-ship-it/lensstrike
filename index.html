@@ -358,6 +358,36 @@ body:has(#play[data-fun="zombie"]) video{filter:brightness(.35)}
 .foe.ghost svg{filter:drop-shadow(0 0 10px #b388ff)}
 #play[data-fun="ghost"]::after{content:"";position:absolute;inset:0;pointer-events:none;background:#12002688}
 #play[data-fun="defend"] #fwd,#play[data-fun="defend"] #back{display:none}
+#funP{overflow:hidden!important;gap:4px!important;padding:6px 10px!important;background:radial-gradient(circle at 50% 40%,#2b2150,#07080d 75%)!important;touch-action:none}
+.ftop{display:flex;align-items:center;justify-content:space-between;width:100%;flex:none}
+.ftop h2{letter-spacing:6px;background:linear-gradient(#fff6c2,#ffc107 55%,#b26a00);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:22px}
+.ftop span{min-width:76px;font-weight:800;border:1px solid #ffd60088;border-radius:20px;padding:3px 10px;background:#0006;font-size:13px}
+#funP #gift{min-width:76px;border-radius:20px;padding:4px 10px;font-size:13px}
+.fmid{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;flex:1;min-height:0}
+#funP .farrow{width:44px;height:64px;padding:0;font-size:30px;border-radius:14px;background:#ffffff14;border:1px solid #ffd60066}
+#hero{position:relative;width:min(560px,74%);height:100%;border-radius:20px;overflow:hidden;border:3px solid transparent;background:linear-gradient(#111,#111) padding-box,linear-gradient(135deg,#fff3b0,#b8860b 30%,var(--c) 55%,#fff3b0 80%,#8a5a00) border-box;box-shadow:0 0 28px -6px var(--c),0 6px 0 #0008}
+#hero .art{position:absolute;inset:0;width:100%;height:100%}
+#hero::after{content:"";position:absolute;top:0;bottom:0;width:22%;left:-40%;transform:skewX(-20deg);background:linear-gradient(90deg,#0000,#ffffff30,#0000);animation:sheen 3.2s infinite;pointer-events:none}
+@keyframes sheen{60%,100%{left:130%}}
+#hero .cap{position:absolute;left:0;right:0;bottom:0;padding:18px 12px 6px;background:linear-gradient(#0000,#000d)}
+#hero .cap h3{font-size:22px;letter-spacing:1px;text-shadow:0 2px 0 #000,0 0 14px var(--c)}#hero .cap p{font-size:12px;color:#e0e0e0}
+#hero em{position:absolute;right:10px;top:8px;font-style:normal;font-size:11px;background:#000a;border-radius:12px;padding:2px 9px}
+#dots{display:flex;gap:6px;flex:none}#dots i{width:7px;height:7px;border-radius:5px;background:#ffffff33}#dots i.on{width:20px;background:#ffd600}
+.fbot{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;flex:none}
+#funP #funBack{background:#263238;font-size:14px;padding:8px 12px;border-radius:10px}
+#funP .mini{width:46px;height:46px;border-radius:50%;padding:0;font-size:22px;background:#ffffff14;border:2px solid #ffd60088}
+#funP #funGo{width:min(260px,40%);padding:10px;border-radius:30px;font-size:20px;letter-spacing:3px;color:#3e2500;border:2px solid #fff6c2;background:linear-gradient(#fff3b0,#ffc107 50%,#e08600);box-shadow:0 0 18px #ffc10788,0 4px 0 #7a4a00}
+#funNote{min-height:13px;font-size:11px;color:#ffd600;flex:none}
+#fpop{position:absolute;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;z-index:9}
+#fpop>div{position:relative;width:min(440px,92%);background:linear-gradient(#232c40,#10141c);border:2px solid #ffd600;border-radius:18px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:8px}
+#funP #popX{position:absolute;right:8px;top:6px;padding:2px 9px;background:#37474f}
+.gears{display:flex;gap:8px}.gears button{display:flex;flex-direction:column;align-items:center;min-width:80px;padding:8px 4px;background:#0007;border:2px solid #546e7a;border-radius:12px;font-size:12px}.gears button.on{border-color:#7cfc00}.gears b{font-size:30px}.gears small{color:#ffd600}
+#fpop ol{list-style-position:inside;width:80%;font-size:13px}#fpop li span{margin-right:12px}#fpop .add{display:flex;gap:6px}#fpop input{width:90px;padding:5px;border:0;border-radius:8px;user-select:text;-webkit-user-select:text}#funP #fadd{padding:3px 12px;background:#1565c0}
+.art .bob{animation:abob 1.8s ease-in-out infinite alternate}.art .sway{animation:asway 1.4s ease-in-out infinite alternate}
+.art .flick{animation:aflick .25s steps(2) infinite alternate}.art .twinkle{animation:aflick 1.2s ease-in-out infinite alternate}.art .rise{animation:arise 2s linear infinite}
+.art .rays{transform-origin:200px 92px;animation:aspin 14s linear infinite}.art .mist{animation:amist 4s ease-in-out infinite alternate}.art .shield{animation:aflick 1s ease-in-out infinite alternate}
+@keyframes abob{to{transform:translateY(-8px)}}@keyframes asway{from{transform:translateX(-4px)}to{transform:translateX(5px)}}@keyframes aflick{to{opacity:.25}}
+@keyframes arise{to{transform:translateY(-50px);opacity:0}}@keyframes aspin{to{transform:rotate(360deg)}}@keyframes amist{to{transform:translateX(36px)}}
 </style>
 </head>
 <body>
@@ -397,7 +427,7 @@ body:has(#play[data-fun="zombie"]) video{filter:brightness(.35)}
   <div id="coinMenu"></div>
   <button class="round" id="spinMenu" aria-label="Spin">🎡</button>
   <button class="round" id="misMenu" aria-label="Mission">📋</button>
-  <small id="ver">Version 29</small>
+  <small id="ver">Version 30</small>
   <p id="status"></p>
 </div>
 <div class="screen page hide" id="modes">
@@ -2027,6 +2057,65 @@ $('tut').onclick=e=>{
 $('gear').insertAdjacentHTML('afterend','<button class="round" id="helpBtn" aria-label="Help">❓</button>');
 $('helpBtn').onclick=tutorial;
 if(!wallet.tut) tutorial();
+</script>
+<script>
+// ===== Version 30: FUN page — एक बड़ा चित्र वाला card =====
+let funAtCard=0, funPop='';
+const at=(art,x,y,w,h,cls)=>'<g class="'+(cls||'')+'">'+art.replace('<svg ','<svg x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" ')+'</g>';
+const sky=(id,a,b,c)=>'<defs><linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+a+'"/><stop offset=".65" stop-color="'+b+'"/><stop offset="1" stop-color="'+c+'"/></linearGradient><radialGradient id="'+id+'g"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".35" stop-color="'+b+'" stop-opacity=".6"/><stop offset="1" stop-color="'+b+'" stop-opacity="0"/></radialGradient></defs><rect width="400" height="200" fill="url(#'+id+')"/>';
+const glow=(id,x,y,r)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="url(#'+id+'g)"/>';
+const specks=(n,col,cls)=>[...Array(n)].map((_,i)=>'<circle class="'+cls+'" style="animation-delay:'+(i*.23%2)+'s" cx="'+((i*97+31)%400)+'" cy="'+((i*53+17)%170)+'" r="'+(1+i%3*.7)+'" fill="'+col+'"/>').join('');
+const city='<path d="M0 200V150h24v-28h30v40h20v-58h26v46h22v-24h34v40h28v-66h22v-12h8v12h14v54h30v-36h34v48h24v-62h32v44h22v-22h30v74z" fill="#12060c"/>'
+  +[...Array(34)].map((_,i)=>'<rect x="'+((i*47+8)%390)+'" y="'+(160+i*13%34)+'" width="3" height="4" fill="#ffca28" opacity=".8"/>').join('');
+function scene(k){
+  let b='';
+  if(k==='dragon') b=sky('sd','#12001a','#8e1b1b','#ff6d00')+glow('sd',320,50,70)+city+at(DRAGON,100,4,210,150,'bob')+'<path class="flick" d="M205 78q-40 40-95 62 20-2 30-8-8 16-26 28 50-8 106-70z" fill="#ffab00" opacity=".85"/>'+specks(22,'#ffd54f','rise');
+  if(k==='treasure') b=sky('st','#0b1d3a','#3b2a12','#8d5a12')+'<path d="M0 0h400v200h-40Q372 40 200 34Q28 40 40 200H0z" fill="#140c05"/>'+glow('st',200,130,130)+'<path d="M40 200q60-52 160-52t160 52z" fill="#ffb300"/>'
+    +[...Array(40)].map((_,i)=>'<ellipse cx="'+(80+i*61%240)+'" cy="'+(166+i*29%30)+'" rx="9" ry="4" fill="#ffe082" stroke="#b26a00"/>').join('')+at(CHEST,130,55,140,112,'bob')+specks(24,'#fff59d','twinkle');
+  if(k==='zombie') b=sky('sz','#02060f','#0f3320','#1b5e20')+glow('sz',320,45,55)+'<circle cx="320" cy="45" r="24" fill="#f4ffd6"/><path d="M0 170q100-30 200-8t200-6v44H0z" fill="#071007"/>'
+    +[[30,150],[92,162],[318,156],[364,166]].map(([x,y])=>'<path d="M'+x+' '+y+'v-22q10-14 20 0v22z" fill="#37474f"/><path d="M'+(x+10)+' '+(y-22)+'v12m-5-8h10" stroke="#111" stroke-width="2"/>').join('')+at(ZOMBIE,150,42,110,140,'sway')+at(ZOMBIE,62,82,70,96,'sway')+at(ZOMBIE,265,90,64,88,'sway')+'<path class="mist" d="M-40 185q60-18 120 0t120 0t120 0t120 0v30H-40z" fill="#a5d6a7" opacity=".22"/>';
+  if(k==='daily') b=sky('sy','#061133','#1a237e','#0d47a1')+'<g class="rays" fill="#fff" opacity=".09">'+[0,30,60,90,120,150,180,210,240,270,300,330].map(a=>'<path d="M200 92L190-140h20z" transform="rotate('+a+' 200 92)"/>').join('')+'</g>'+glow('sy',200,92,100)
+    +'<g class="bob"><path d="M162 46h76v30q0 40-38 44q-38-4-38-44z" fill="#ffca28" stroke="#8a5a00" stroke-width="4"/><path d="M162 56h-22q0 34 30 36M238 56h22q0 34-30 36" fill="none" stroke="#ffca28" stroke-width="9"/><path d="M188 118h24l4 20h-32z" fill="#ffb300"/><rect x="166" y="138" width="68" height="16" rx="4" fill="#6d4c41"/><path d="M200 58l8 17 18 2-14 12 4 18-16-9-16 9 4-18-14-12 18-2z" fill="#fff8e1"/><path d="M172 52v24q2 22 14 30" stroke="#fff" stroke-width="5" opacity=".6" fill="none"/></g>'+specks(30,'#fff','twinkle');
+  if(k==='ghost') b=sky('sh','#0a0018','#311b57','#4a2a7a')+glow('sh',80,48,60)+'<circle cx="80" cy="48" r="22" fill="#ede7f6"/><path d="M230 200V92l18-12v-28l16 24 20-30 20 30 16-24v28l18 12v108z" fill="#0c0518"/><path d="M262 112h14v20h-14zM296 112h14v20h-14zM278 160h18v40h-18z" fill="#ffd54f" opacity=".85"/><path d="M0 182q100-22 200-6t200 0v24H0z" fill="#0c0518"/>'
+    +at(GHOST,120,40,110,120,'bob')+at(GHOST,45,92,62,70,'sway')+at(GHOST,330,30,54,60,'bob')+specks(20,'#d1c4e9','twinkle');
+  if(k==='defend') b=sky('sb','#001525','#00475a','#00838f')+glow('sb',200,96,110)+'<path d="M0 170h400v30H0z" fill="#062a30"/><path class="shield" d="M100 176Q100 42 200 42t100 134" fill="#18ffff22" stroke="#18ffff" stroke-width="4"/>'
+    +'<path d="M168 176l8-70h48l8 70z" fill="#455a64" stroke="#18ffff" stroke-width="2"/><path d="M164 106V84h14v10h14V84h16v10h14V84h14v22z" fill="#607d8b"/><path d="M200 84V54l26 8-26 8" fill="#ff5252" stroke="#eceff1" stroke-width="3"/><rect x="190" y="130" width="20" height="46" rx="9" fill="#18ffff"/>'
+    +at(DRONE,18,40,82,54,'bob')+at(DRONE,300,26,82,54,'sway')+at(DRONE,318,98,60,40,'bob')+'<path class="flick" d="M100 70l48 34M300 56l-52 46" stroke="#ff1744" stroke-width="4" stroke-linecap="round"/>';
+  return '<svg class="art" viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice">'+b+'</svg>';
+}
+drawFun=function(){
+  const f=fw(), keys=Object.keys(FUNS), k=keys[funAtCard], v=FUNS[k], got_=f.gift===today(), list=(f.day===today()?f.board:null)||[];
+  let pop_='';
+  if(funPop==='gear') pop_='<h3>'+T('Head gear on your friend','दोस्त के सिर पर')+'</h3><div class="gears">'+Object.entries(GEAR).map(([g,x])=>'<button data-g="'+g+'" class="'+(f.gear===g?'on':'')+'"><b>'+x[0]+'</b>'+T(x[1],x[2])+'<small>'+(f.gear===g?'✅':f.own.includes(g)?T('Use','लगाओ'):'🪙 '+x[3])+'</small></button>').join('')+'</div>';
+  if(funPop==='rank') pop_='<h3>🏅 '+T('Today’s scores','आज के score')+'</h3><ol>'+(list.length?list.slice().sort((a,b)=>b[1]-a[1]).slice(0,5).map(r=>'<li><span>'+r[0]+'</span><b>'+r[1]+'</b></li>').join(''):'<li>'+T('Play Daily Challenge first','पहले Daily Challenge खेलो')+'</li>')+'</ol><div class="add"><input id="fn" maxlength="8" placeholder="'+T('Friend','दोस्त')+'"><input id="fs" type="number" placeholder="Score"><button id="fadd">＋</button></div>';
+  $('funP').innerHTML='<div class="ftop"><button id="gift"'+(got_?' disabled':'')+'>🎁 '+(f.streak||0)+'</button><h2>⭐ FUN</h2><span>🪙 '+wallet.coins+'</span></div>'
+    +'<div class="fmid"><button class="farrow" id="fPrev">‹</button><div id="hero" style="--c:'+v[5]+'">'+scene(k)+'<div class="cap"><h3>'+T(v[1],v[2])+'</h3><p>'+T(v[3],v[4])+'</p></div><em>'+(funAtCard+1)+' / '+keys.length+'</em></div><button class="farrow" id="fNext">›</button></div>'
+    +'<div id="dots">'+keys.map((_,i)=>'<i class="'+(i===funAtCard?'on':'')+'"></i>').join('')+'</div>'
+    +'<div class="fbot"><button id="funBack">⬅ Back</button><button class="mini" id="rankB">🏅</button><button id="funGo">▶ '+T('PLAY','खेलो')+'</button><button class="mini" id="gearB">'+GEAR[f.gear][0]+'</button></div><small id="funNote"></small>'
+    +(funPop?'<div id="fpop"><div>'+pop_+'<button id="popX">✕</button></div></div>':'');
+};
+const turnCard=d=>{ const n=Object.keys(FUNS).length; funAtCard=(funAtCard+d+n)%n; drawFun(); beep(800,.07); };
+$('funBtn').onclick=()=>{ status(''); funPop=''; drawFun(); show('funP'); beep(700,.08); };
+$('funP').onclick=e=>{
+  if(e.target.id==='fpop'){ funPop=''; return drawFun(); }
+  const b=e.target.closest('button'); if(!b) return; const f=fw(), id=b.id;
+  if(id==='funBack') return show('menu');
+  if(id==='fPrev') return turnCard(-1);
+  if(id==='fNext') return turnCard(1);
+  if(id==='funGo'){ FUN=Object.keys(FUNS)[funAtCard]; funKeep=level; return void practise('level'); }
+  if(id==='gearB'||id==='rankB'){ funPop=id==='gearB'?'gear':'rank'; return drawFun(); }
+  if(id==='popX'){ funPop=''; return drawFun(); }
+  if(id==='gift'){ const y=new Date(Date.now()-864e5); f.streak=f.gift&&new Date(f.gift).toDateString()===y.toDateString()?(f.streak||0)+1:1;
+    f.gift=today(); const n=30+Math.min(f.streak,7)*20; wallet.coins+=n; saveWallet(); drawFun(); beep(1500,.3); $('funNote').textContent='+'+n+' 🪙'; return; }
+  if(id==='fadd'){ const n=$('fn').value.replace(/[<>&"]/g,'').trim(), v=Math.round(+$('fs').value); if(n&&v>0){ board().push([n,v]); saveWallet(); drawFun(); } return; }
+  if(b.dataset.g){ const g=b.dataset.g, c=GEAR[g][3];
+    if(!f.own.includes(g)){ if(wallet.coins<c){ $('funNote').textContent=T('Not enough coins','coins कम हैं'); funPop=''; drawFun(); $('funNote').textContent=T('Not enough coins','coins कम हैं'); return beep(200,.2); } wallet.coins-=c; f.own.push(g); }
+    f.gear=g; saveWallet(); drawFun(); return beep(1200,.15); }
+};
+// उंगली से सरकाओ
+let swipeX=null;
+$('funP').onpointerdown=e=>{ swipeX=e.target.closest('#hero')?toPlay(e.clientX,e.clientY)[0]:null; };
+$('funP').onpointerup=e=>{ if(swipeX===null) return; const d=toPlay(e.clientX,e.clientY)[0]-swipeX; swipeX=null; if(Math.abs(d)>40) turnCard(d<0?1:-1); };
 </script>
 </body>
 </html>
