@@ -429,7 +429,7 @@ body:has(#play[data-fun="zombie"]) video{filter:brightness(.35)}
   <div id="coinMenu"></div>
   <button class="round" id="spinMenu" aria-label="Spin">🎡</button>
   <button class="round" id="misMenu" aria-label="Mission">📋</button>
-  <small id="ver">Version 34</small>
+  <small id="ver">Version 38</small>
   <p id="status"></p>
 </div>
 <div class="screen page hide" id="modes">
@@ -963,8 +963,8 @@ function render(old){
   if(practice!=='drone' && practice!=='level' && meReady && S.phase!=='menu') startAI();
   const mine=S.p[me];
   if(S.phase==='play' && old.phase!=='play'){ nades=2; mines=1; meds=1; mineUntil=0; drop=null; nextDrop=Date.now()+8000; ammo=0; applyUp(); reserve=Math.max(300,GUNS[wallet.eq].mag*6); setGun(wallet.eq); countdown(); }
-  else if(mine && old.p[me] && mine.hp<old.p[me].hp){ beep(200,.3); buzz(200); blink('flash',.5); pop('−'+(old.p[me].hp-mine.hp)+' DAMAGE',true); }
-  if(mine && old.p[me] && old.phase==='play' && (mine.k||0)>(old.p[me].k||0)){ addFx('banner',SKULL+'KILL!',1400); beep(1500,.5); if(practice!=='drone'&&practice!=='level') earn(practice==='person'?10:30); }
+  else if(mine && old.p[me] && mine.hp<old.p[me].hp){ window.sfx&&sfx('hurt'); buzz(200); blink('flash',.5); pop('−'+(old.p[me].hp-mine.hp)+' DAMAGE',true); }
+  if(mine && old.p[me] && old.phase==='play' && (mine.k||0)>(old.p[me].k||0)){ addFx('banner',SKULL+'KILL!',1400); window.sfx&&sfx('kill'); if(practice!=='drone'&&practice!=='level') earn(practice==='person'?10:30); }
   if(mine) $('kills').textContent='☠️ '+(mine.k||0)+' Kill  💥 '+(mine.d||0)+'  🪙 '+wallet.coins+(shield>0?'  🛡️ '+shield:'');
   $('hud').innerHTML=S.p.map((q,i)=>q&&teamOf(i)===teamOf(me)?dot(i)+'<svg class="face" viewBox="20 4 40 34">'+man(40,P[i][1])+'</svg>'+name(i)+' ❤️ '+q.hp+'<div class="bar"><i style="width:'+q.hp+'%;background:'+P[i][1]+'"></i></div>':'').join('');
   $('low').classList.toggle('hide',!mine||mine.hp>30);
@@ -1020,7 +1020,7 @@ function damage(target,dmg){
   if(host) hit(me,target,dmg); else if(conn&&conn.open) conn.send({t:'hit',target,dmg});
 }
 function explode(list,dmg,label){
-  blink('boom',1); play(8); addFx('ex',BOOM,600); buzz(400);
+  blink('boom',1); window.sfx&&sfx('boom'); addFx('ex',BOOM,600); buzz(400);
   if(!alive()) return;
   if(practice==='level'){ foes.filter(f=>f.dist<=RANGE && Math.abs(turn(f.az-look().yaw))<50).forEach(f=>hurtFoe(f,dmg)); return; }
   if(practice==='drone'){ [...drones].forEach(d=>hurtDrone(d,dmg)); return; }
@@ -1047,8 +1047,8 @@ function shoot(){
     if(!f){ if(fxNow||G.t==='rk') msg('Miss'); return; }
     if(f.dist>RANGE){ if(fxNow||G.t==='rk') msg('दूर है! आगे बढ़ो ⬆'); return; }
     const head=f.kind==='soldier' && Math.abs(f.sy-$('play').offsetHeight/2)<f.h*.12 && Math.abs(f.sx-$('play').offsetWidth/2)<f.w*.1, dmg=head?Math.round(G.dmg*1.5):G.dmg;
-    if(G.t==='rk') return void setTimeout(()=>{ if(!alive()) return; addFx('ex',BOOM,600); play(8); buzz(200); hurtFoe(f,dmg); },450);
-    if(head && fxNow){ msg('🎯 CRITICAL!'); beep(1800,.1); }
+    if(G.t==='rk') return void setTimeout(()=>{ if(!alive()) return; addFx('ex',BOOM,600); window.sfx&&sfx('boom'); buzz(200); hurtFoe(f,dmg); },450);
+    if(head && fxNow){ msg('🎯 CRITICAL!'); window.sfx&&sfx('head'); }
     if(fxNow) addFx('hitfx','<svg viewBox="0 0 100 100">'+star(8,45,15,head?'#ff1744':'#ffea00')+'</svg>',200);
     hurtFoe(f,dmg); return;
   }
@@ -1057,7 +1057,7 @@ function shoot(){
     const target=person?who(person):-1;
     setTimeout(()=>{
       if(!alive()) return;
-      addFx('ex',BOOM,600); play(8); blink('boom',.6); buzz(200);
+      addFx('ex',BOOM,600); window.sfx&&sfx('boom'); blink('boom',.6); buzz(200);
       if(d && drones.includes(d)) hurtDrone(d,G.dmg);
       else if(practice==='person' && person && person.track){ const n=hurtTrack(person.track,G.dmg); if(n) pop('−'+n+' DAMAGE'); }
       else if(target>=0){ pending[target]=(pending[target]||0)+G.dmg; pop('−'+G.dmg+' DAMAGE'); }
@@ -1080,7 +1080,7 @@ function shoot(){
   const at=(frame.height/2-person.bbox[1])/person.bbox[3];   // निशाना शरीर पर कहाँ है
   const head=at<.22, mult=head?2.5:at>.65?.6:1, dmg=Math.max(1,Math.round(G.dmg*mult));
   const hitFx=()=>{
-    if(head){ msg('🎯 HEADSHOT!'); beep(1800,.12); }
+    if(head){ msg('🎯 HEADSHOT!'); window.sfx&&sfx('head'); }
     pop('−'+dmg+' DAMAGE'); buzz(20);
     addFx('hitfx','<svg viewBox="0 0 100 100">'+star(9,45,16,head?'#ff1744':'#ffea00')+'</svg>',220);
     $('cross').classList.add('mark'); setTimeout(()=>$('cross').classList.remove('mark'),120);
@@ -1340,7 +1340,7 @@ $('scopeB').onclick = () => { if(!editing) setScope(!scoped); };
 $('reload').onclick = () => { if(!editing) reload(); };
 $('nade').onclick = () => {
   if(editing || !alive() || Date.now()<readyAt || !nades) return;
-  nades--; gear(); msg('💣 Grenade! निशाना दुश्मन पर रखो...'); beep(500,.2); addFx('bomb','💣',2000);
+  nades--; gear(); msg('💣 Grenade! निशाना दुश्मन पर रखो...'); window.sfx&&sfx('pin'); addFx('bomb','💣',2000);
   setTimeout(()=>{ if(alive()) explode(people,40,'Grenade'); },2000);
 };
 $('mine').onclick = () => {
@@ -1350,7 +1350,7 @@ $('mine').onclick = () => {
 };
 $('med').onclick = () => {
   if(editing || !alive() || !meds || S.p[me].hp>=100) return;
-  meds--; gear(); msg('➕ Health +40');
+  meds--; gear(); msg('➕ Health +40'); window.sfx&&sfx('heal');
   if(host) heal(me); else if(conn&&conn.open) conn.send({t:'heal'});
 };
 
@@ -1639,7 +1639,7 @@ function ulti(){
   if(k==='neon') frozenTill=Date.now()+6000;
   if(k==='gold'){ rainTill=Date.now()+10000;
     for(let i=0;i<30;i++){ const d=document.createElement('i'); d.className='rain'; d.textContent='🪙'; d.style.left=Math.random()*100+'%'; d.style.animationDelay=Math.random()*2+'s'; $('play').appendChild(d); setTimeout(()=>d.remove(),3600); } }
-  if(k==='fire'){ addFx('ex',BOOM,600); play(8); blink('boom',.7);
+  if(k==='fire'){ addFx('ex',BOOM,600); window.sfx&&sfx('boom'); blink('boom',.7);
     if(practice==='level') [...foes].forEach(f=>hurtFoe(f,f.kind==='boss'?250:400));
     else [...drones].forEach(d=>hurtDrone(d,d.boss?250:400));
     charge=0; }   // धमाके के kills से power दोबारा न भरे
@@ -2472,6 +2472,163 @@ pop_.onclick=e=>{
 };
 const bb=document.createElement('button'); bb.id='bombB'; bb.textContent='💣'; bb.onclick=()=>{ drawBombs(); pop_.classList.remove('hide'); beep(700,.06); };
 $('upBtn').after(bb);
+})();
+</script>
+<script>
+// ===== Version 35: अपना (original) stadium-style anthem और match की आवाज़ें =====
+(()=>{
+const SR=32000, hz=m=>440*Math.pow(2,(m-69)/12);
+if(opts.music===undefined) opts.music=1;
+
+function kit(c,dest){
+  const nb=c.createBuffer(1,SR*2,SR), nd=nb.getChannelData(0); for(let i=0;i<nd.length;i++) nd[i]=Math.random()*2-1;
+  const env=(t,a,peak,hold,rel)=>{ const g=c.createGain(); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(peak,t+a); g.gain.setValueAtTime(peak,t+a+hold); g.gain.exponentialRampToValueAtTime(.001,t+a+hold+rel); g.connect(dest); return g; };
+  const osc=(type,f,t,end,to,det)=>{ const o=c.createOscillator(); o.type=type; o.frequency.value=f; o.detune.value=det||0; o.connect(to); o.start(t); o.stop(end); return o; };
+  const noise=(t,len,type,f,q,to)=>{ const s=c.createBufferSource(), fl=c.createBiquadFilter(); s.buffer=nb; s.loop=true; fl.type=type; fl.frequency.value=f; fl.Q.value=q; s.connect(fl); fl.connect(to); s.start(t); s.stop(t+len); return fl; };
+  return {
+    brass(t,m,len,v){ const lp=c.createBiquadFilter(); lp.type='lowpass'; lp.Q.value=1; lp.frequency.setValueAtTime(500,t); lp.frequency.linearRampToValueAtTime(3200,t+.07); lp.frequency.linearRampToValueAtTime(1800,t+len);
+      lp.connect(env(t,.04,v,len*.75,len*.35)); for(const d of [-9,0,9]) osc('sawtooth',hz(m),t,t+len*1.2+.1,lp,d); },
+    pad(t,notes,len,v){ const lp=c.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=1400; lp.connect(env(t,.35,v,len-.4,.5)); for(const m of notes) for(const d of [-12,12]) osc('sawtooth',hz(m),t,t+len+.6,lp,d); },
+    bass(t,m,len,v){ const g=env(t,.01,v,len*.6,len*.4); osc('triangle',hz(m),t,t+len+.1,g); osc('sine',hz(m-12),t,t+len+.1,g); },
+    kick(t,v){ const o=osc('sine',150,t,t+.5,env(t,.004,v,.02,.35)); o.frequency.exponentialRampToValueAtTime(42,t+.18); },
+    timp(t,m,v){ const o=osc('sine',hz(m)*1.4,t,t+1,env(t,.005,v,.03,.8)); o.frequency.exponentialRampToValueAtTime(hz(m),t+.08); noise(t,.12,'lowpass',500,1,env(t,.003,v*.5,0,.1)); },
+    snare(t,v){ noise(t,.25,'highpass',1600,.7,env(t,.002,v,.01,.16)); osc('triangle',190,t,t+.15,env(t,.002,v*.6,0,.09)); },
+    crash(t,v){ noise(t,2,'highpass',5200,.5,env(t,.005,v,.05,1.7)); },
+    roar(t,len,v){ for(const [f,k] of [[500,1],[1100,.8],[2400,.35]]){ const g=env(t,len*.35,v*k,len*.2,len*.45); noise(t,len+.1,'bandpass',f,.8,g); } },
+    choir(t,notes,len,v){ const g=env(t,.5,v,len-.6,.7); for(const [f,q,k] of [[700,6,1],[1150,7,.6],[2900,9,.25]]){ const bp=c.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=f; bp.Q.value=q; const kg=c.createGain(); kg.gain.value=k*4; bp.connect(kg); kg.connect(g);
+        for(const m of notes) for(const d of [-14,0,13]){ const o=osc('sawtooth',hz(m),t,t+len+.8,bp,d), l=c.createOscillator(), lg=c.createGain(); l.frequency.value=4.6+d/60; lg.gain.value=hz(m)*.006; l.connect(lg); lg.connect(o.frequency); l.start(t); l.stop(t+len+.8); } } },
+    bell(t,m,v,pan){ const p=c.createStereoPanner(); p.pan.value=pan||0; p.connect(dest); for(const [r,k,dec] of [[1,1,1.1],[2.76,.35,.5],[5.4,.12,.25]]){ const g=c.createGain(); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(v*k,t+.004); g.gain.exponentialRampToValueAtTime(.001,t+dec); g.connect(p); osc('sine',hz(m)*r,t,t+dec+.05,g); } },
+    stab(t,notes,len,v,pan){ const p=c.createStereoPanner(); p.pan.value=pan; p.connect(dest); const lp=c.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=3800; const g=c.createGain(); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(v,t+.02); g.gain.exponentialRampToValueAtTime(.001,t+len); lp.connect(g); g.connect(p); for(const m of notes) for(const d of [-11,11]) osc('sawtooth',hz(m),t,t+len+.05,lp,d); },
+    boom(t,v){ const o=osc('sine',90,t,t+2.2,env(t,.006,v,.05,1.9)); o.frequency.exponentialRampToValueAtTime(30,t+1.2); noise(t,.5,'lowpass',240,.8,env(t,.004,v*.7,0,.45)); },
+    riser(t,len,v){ const g=env(t,len*.97,v,0,.05), f=noise(t,len+.1,'bandpass',300,1.4,g); f.frequency.setValueAtTime(300,t); f.frequency.exponentialRampToValueAtTime(7000,t+len); },
+    hat(t,v,open_,pan){ const p=c.createStereoPanner(); p.pan.value=pan||0; p.connect(dest); noise(t,open_?.25:.06,'highpass',8000,.8,(()=>{ const g=c.createGain(); g.gain.setValueAtTime(v,t); g.gain.exponentialRampToValueAtTime(.001,t+(open_?.22:.045)); g.connect(p); return g; })()); },
+    clap(t,v){ for(const d of [0,.012,.025]) noise(t+d,.2,'bandpass',1500,1.1,env(t+d,.001,v,0,d<.02?.02:.18)); },
+    sub8(t,m,len,v){ const sh=c.createWaveShaper(), cur=new Float32Array(256); for(let i=0;i<256;i++) cur[i]=Math.tanh((i/128-1)*2.2); sh.curve=cur; sh.connect(env(t,.006,v,len*.55,len*.45)); const o=osc('sine',hz(m),t,t+len+.05,sh); o.frequency.setValueAtTime(hz(m)*1.8,t); o.frequency.exponentialRampToValueAtTime(hz(m),t+.05); },
+    pluck(t,m,v,pan){ const p=c.createStereoPanner(); p.pan.value=pan; p.connect(dest); const lp=c.createBiquadFilter(); lp.type='lowpass'; lp.Q.value=6; lp.frequency.setValueAtTime(6000,t); lp.frequency.exponentialRampToValueAtTime(500,t+.18); const g=c.createGain(); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(v,t+.003); g.gain.exponentialRampToValueAtTime(.001,t+.3); lp.connect(g); g.connect(p); for(const d of [-7,7]) osc('square',hz(m),t,t+.32,lp,d); },
+    lead(t,m,len,v){ const lp=c.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=4200; lp.connect(env(t,.02,v,len*.7,len*.4)); for(const d of [-18,-7,0,7,18]) osc('sawtooth',hz(m),t,t+len*1.1+.1,lp,d); },
+    horn(t,len,v){ const lp=c.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=2200; lp.connect(env(t,.03,v,len,.25)); for(const m of [58,62,65]) for(const d of [-18,14]) osc('square',hz(m),t,t+len+.4,lp,d); }
+  };
+}
+async function render(len,score){
+  const Off=window.OfflineAudioContext||window.webkitOfflineAudioContext, c=new Off(2,Math.ceil(SR*len),SR);
+  const comp=c.createDynamicsCompressor(), master=c.createGain(), dry=c.createGain(), verb=c.createConvolver(), wet=c.createGain();
+  const ir=c.createBuffer(2,SR*2.6,SR); for(let ch=0;ch<2;ch++){ const d=ir.getChannelData(ch); for(let i=0;i<d.length;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3); }
+  verb.buffer=ir; wet.gain.value=.24; dry.connect(comp); dry.connect(verb); verb.connect(wet); wet.connect(comp); comp.connect(master); master.connect(c.destination); master.gain.value=.8;
+  score(kit(c,dry));
+  const out=await c.startRendering();
+  let top=0; for(let ch=0;ch<2;ch++) for(const v of out.getChannelData(ch)) if(Math.abs(v)>top) top=Math.abs(v);
+  if(top>0) for(let ch=0;ch<2;ch++){ const d=out.getChannelData(ch); for(let i=0;i<d.length;i++) d[i]*=.9/top; }
+  return out;
+}
+
+// धुन: फ़ौजी anthem, 96 BPM. अपनी बनाई हुई
+const B=60/96, BAR=B*4;
+const theme=k=>{
+  const R=[38,38,34,36,38,38,41,33];
+  const tune=[[[0,62,.75],[.75,62,.25],[1,69,1.5],[2.5,67,.5],[3,65,1]],[[0,64,1],[1,65,.5],[1.5,64,.5],[2,62,2]]];
+  R.forEach((r,i)=>{ const t=i*BAR, big=i>3, down=i%4>1?2:0;
+    for(const [q,v] of [[0,.2],[.75,.1],[1,.22],[1.5,.1],[1.67,.07],[1.83,.09],[2,.2],[2.5,.12],[3,.24],[3.25,.1],[3.5,.12],[3.67,.1],[3.83,.14]]) k.snare(t+q*B,v);
+    k.timp(t,r,.65); k.timp(t+2*B,r,.45); k.timp(t+3.5*B,r,.25);
+    if(i%2===0) k.boom(t,.6);
+    k.pad(t,[r+12,r+19,r+24],BAR,.035); k.choir(t,[r+24,r+31],BAR,big?.07:.035);
+    for(let q=0;q<4;q++) k.bass(t+q*B,r,B*.8,q%2?.16:.24);
+    for(const [at,m,d] of tune[i%2]){ k.brass(t+at*B,m-down,d*B*.92,.13); k.brass(t+at*B,m-12-down,d*B*.92,.1); if(big) k.brass(t+at*B,m+12-down,d*B*.85,.045); }
+  });
+  k.crash(0,.14); k.crash(4*BAR,.22); k.riser(3*BAR+2*B,2*B,.1);
+  for(let q=0;q<12;q++) k.snare(7*BAR+2*B+q*B/6,.05+q*.016);
+};
+const SONGS={
+  theme:[BAR*8,theme],
+  tick:[1,k=>{ k.timp(0,38,.8); k.kick(0,.8); k.brass(0,62,.25,.12); }],
+  go:[3.6,k=>{ k.boom(0,.9); k.choir(0,[62,66,69],1.6,.08); k.horn(0,.9,.09); k.crash(0,.25); k.kick(0,.9); k.timp(0,38,.7); [62,66,69,74].forEach((m,i)=>k.brass(i*.09,m,1.3-i*.09,.1)); k.roar(0,3,.5); }],
+  win:[5,k=>{ k.boom(.6,.8); k.boom(1.5,.8); k.choir(1.5,[62,66,69,74],2.2,.09); [86,90,93,98].forEach((m,i)=>k.bell(1.6+i*.14,m,.09,i%2?.5:-.5)); [[0,62,.2],[.2,66,.2],[.4,69,.2],[.6,74,.55],[1.2,71,.3],[1.5,74,1.6]].forEach(([t,m,d])=>{ k.brass(t,m,d,.13); k.brass(t,m-12,d,.08); }); k.pad(1.5,[50,57,62,66],1.8,.05); for(let q=0;q<12;q++) k.snare(q*.05,.05+q*.01); k.crash(.6,.22); k.crash(1.5,.22); k.timp(.6,38,.7); k.timp(1.5,38,.7); k.roar(.5,3.4,.5); }],
+  lose:[3,k=>{ [[0,62],[.45,61],[.9,60],[1.35,57]].forEach(([t,m],i)=>{ k.brass(t,m-12,i<3?.4:1.2,.14); k.timp(t,m-24,.4); }); }]
+};
+// match की आवाज़ें
+const FX=(()=>{
+  const metal=(k,t,v,f)=>{ k.snare(t,v*.5); k.bell(t,f,v*.35,0); };
+  return {
+    boom:[2.6,k=>{ k.kick(0,1); k.boom(0,1); k.snare(0,.7); k.crash(.01,.25); k.roar(.05,1.8,.35); [.28,.41,.57,.8].forEach((t,i)=>k.snare(t,.16-i*.03)); }],
+    reload:[1,k=>{ metal(k,0,.5,79); k.snare(.07,.2); metal(k,.42,.7,72); k.kick(.42,.25); metal(k,.68,.5,84); metal(k,.78,.75,76); }],
+    pin:[.7,k=>{ k.bell(0,100,.5,.2); k.bell(.06,95,.35,.2); k.snare(.02,.25); k.riser(.1,.45,.25); }],
+    hit:[.3,k=>{ k.kick(0,.7); k.snare(0,.35); k.bell(0,86,.18,0); }],
+    head:[1,k=>{ k.kick(0,.8); k.bell(0,96,.6,-.2); k.bell(.05,103,.45,.2); k.snare(0,.3); }],
+    kill:[1.6,k=>{ k.boom(0,.8); k.kick(0,.8); k.bell(.06,84,.4,-.3); k.bell(.18,91,.45,.3); k.brass(.06,62,.5,.1); k.brass(.18,69,.8,.12); }],
+    hurt:[.6,k=>{ k.kick(0,1); k.boom(0,.5); k.snare(.01,.3); k.bass(0,33,.3,.6); }],
+    heal:[1.3,k=>{ [72,76,79,84,88].forEach((m,i)=>k.bell(i*.09,m,.35,i%2?.4:-.4)); k.choir(0,[60,64,67],.7,.06); }]
+  };
+})();
+const fxBuf={};
+window.sfx=(n,v)=>{
+  if(!audio||!fxBuf[n]) return;
+  const s=audio.createBufferSource(), g=audio.createGain(); s.buffer=fxBuf[n]; g.gain.value=(v||.8)*level(); s.connect(g); g.connect(audio.destination); s.start();
+};
+let loaded=false;
+const loadFx=()=>{ if(loaded) return; loaded=true; for(const n in FX) render(...FX[n]).then(b=>fxBuf[n]=b).catch(()=>{}); };
+document.addEventListener('pointerdown',loadFx,true);
+const oldReload=reload;
+reload=function(){ const was=reloading; oldReload(); if(!was&&reloading) sfx('reload',.7); };
+let lastHit=0;
+const oldPop=pop;
+pop=function(text,mine){ oldPop(text,mine); if(!mine && text.includes('DAMAGE') && Date.now()-lastHit>220){ lastHit=Date.now(); sfx('hit',.45); } };
+const made={};
+const fold=(n,buf)=>{ if(n!=='theme') return buf; const len=Math.round(BAR*8*SR), out=audio?audio.createBuffer(2,len,SR):new AudioBuffer({numberOfChannels:2,length:len,sampleRate:SR});
+  for(let ch=0;ch<2;ch++){ const a=buf.getChannelData(ch), o=out.getChannelData(ch); o.set(a.subarray(0,len)); for(let i=len;i<a.length;i++) o[i-len]+=a[i]; let top=0; for(const v of o) top=Math.max(top,Math.abs(v)); if(top>.95) for(let i=0;i<len;i++) o[i]*=.95/top; }
+  return out; };
+const get=n=>made[n]||(made[n]=render(SONGS[n][0]+(n==='theme'?3:0),SONGS[n][1]).then(b=>fold(n,b)));
+const wake=()=>{ audio=audio||new (window.AudioContext||window.webkitAudioContext)(); if(audio.state==='suspended') audio.resume(); };
+const level=()=>opts.vol/100;
+function sting(n,v){
+  if(!audio) return;
+  const at=Date.now();
+  get(n).then(buf=>{ if(Date.now()-at>700) return; const s=audio.createBufferSource(), g=audio.createGain(); s.buffer=buf; g.gain.value=(v||.8)*level(); s.connect(g); g.connect(audio.destination); s.start(); });
+}
+
+// menu का गाना: match के बाहर बजता है
+let loop=null, gain=null, touched=false;
+function stopLoop(){ if(!loop) return; const s=loop, t=audio.currentTime; loop=null; gain.gain.setTargetAtTime(0,t,.12); s.stop(t+.6); }
+function tickMusic(){
+  const want=touched && opts.music && $('play').classList.contains('hide') && !document.hidden;
+  if(!want) return stopLoop();
+  if(gain && loop) gain.gain.value=.45*level();
+  if(loop || tickMusic.busy) return;
+  tickMusic.busy=true;
+  get('theme').then(buf=>{ tickMusic.busy=false; if(loop||!opts.music||!$('play').classList.contains('hide')||document.hidden) return;
+    loop=audio.createBufferSource(); loop.buffer=buf; loop.loop=true; gain=audio.createGain(); gain.gain.setValueAtTime(0,audio.currentTime); gain.gain.linearRampToValueAtTime(.45*level(),audio.currentTime+1.2); loop.connect(gain); gain.connect(audio.destination); loop.start(); }).catch(()=>{ tickMusic.busy=false; });
+}
+document.addEventListener('pointerdown',()=>{ wake(); if(!touched){ touched=true; get('tick'); get('go'); get('win'); get('lose'); tickMusic(); } },true);
+document.addEventListener('visibilitychange',tickMusic);
+setInterval(tickMusic,300);
+
+// 3-2-1 FIGHT: पुरानी beep की जगह drum और horn
+const oldCount=countdown;
+countdown=function(){
+  stopLoop();
+  const b=beep; beep=()=>{};
+  const st=window.setTimeout;
+  window.setTimeout=(fn,ms,...a)=>st(()=>{ const keep=beep; beep=()=>{}; try{ fn(...a); }finally{ beep=keep; } },ms);
+  try{ oldCount(); }finally{ window.setTimeout=st; beep=b; }
+  [0,1,2].forEach(i=>st(()=>sting('tick',.7),i*1000));
+  st(()=>sting('go',.85),3000);
+};
+
+// जीत / हार
+let was='';
+setInterval(()=>{
+  const now=S.phase;
+  if(now==='over' && was==='play'){
+    const mine=S.p[me], alive=mine&&mine.hp>0, mates=S.p.some((p,i)=>p.hp>0&&teamOf(i)===teamOf(me));
+    sting(alive||mates?'win':'lose',.85);
+  }
+  was=now;
+},200);
+
+// ☰ में गाना चालू/बंद
+const b=document.createElement('button'); b.id='musicB'; b.className='round';
+const paintB=()=>{ b.textContent=opts.music?'🎵':'🔇'; b.dataset.label=opts.music?T('Music: ON','गाना: चालू'):T('Music: OFF','गाना: बंद'); };
+b.onclick=e=>{ e.stopPropagation(); opts.music=opts.music?0:1; localStorage.setItem('opts',JSON.stringify(opts)); paintB(); tickMusic(); };
+$('drawer').prepend(b); paintB(); $('moreB').addEventListener('click',paintB);
+window.__songs={get,SONGS,FX,render};
 })();
 </script>
 </body>
