@@ -429,7 +429,7 @@ body:has(#play[data-fun="zombie"]) video{filter:brightness(.35)}
   <div id="coinMenu"></div>
   <button class="round" id="spinMenu" aria-label="Spin">🎡</button>
   <button class="round" id="misMenu" aria-label="Mission">📋</button>
-  <small id="ver">Version 41</small>
+  <small id="ver">Version 42</small>
   <p id="status"></p>
 </div>
 <div class="screen page hide" id="modes">
@@ -2641,6 +2641,109 @@ const paintB=()=>{ b.textContent=opts.music?'🎵':'🔇'; b.dataset.label=opts.
 b.onclick=e=>{ e.stopPropagation(); opts.music=opts.music?0:1; localStorage.setItem('opts',JSON.stringify(opts)); paintB(); tickMusic(); };
 $('drawer').prepend(b); paintB(); $('moreB').addEventListener('click',paintB);
 window.__songs={get,SONGS,FX,render};
+})();
+</script>
+<script>
+// ===== Version 42: tap का असर, player rank card, 30 सेकंड निशाना game =====
+(()=>{
+const css=document.createElement('style'); css.textContent=`
+.tapfx{position:fixed;width:20px;height:20px;margin:-10px;border-radius:50%;border:3px solid #ffd600;box-shadow:0 0 14px #ff9100,inset 0 0 10px #ffd600;pointer-events:none;z-index:99;animation:tapfx .45s ease-out forwards}
+@keyframes tapfx{to{transform:scale(5);opacity:0}}
+#menu #prof{position:absolute;left:14px;top:50px;width:168px;padding:5px 8px;display:flex;align-items:center;gap:8px;text-align:left;background:linear-gradient(120deg,#1a2233ee,#3a1c52ee);border:2px solid #ffd600;border-radius:14px;color:#fff;margin:0!important;z-index:2}
+#prof i{font-style:normal;font-size:24px}#prof span{flex:1;min-width:0;font-size:11px;line-height:1.35}#prof b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xp{display:block;height:6px;border-radius:4px;background:#000a;overflow:hidden}.xp u{display:block;height:100%;background:linear-gradient(90deg,#00e5ff,#76ff03)}
+.pop5{position:absolute;inset:0;background:#000d;z-index:20;display:flex;align-items:center;justify-content:center}.pop5.hide{display:none}
+.pop5>div{background:linear-gradient(160deg,#151c29,#261433);border:2px solid #ffd600;border-radius:18px;padding:12px 16px;text-align:center;width:min(92%,460px);max-height:94%;overflow:auto;animation:cardIn .3s}
+.stats{display:flex;gap:8px;margin:8px 0}.stats span{flex:1;background:#0008;border-radius:10px;padding:6px 2px;font-size:11px}.stats b{display:block;font-size:20px;color:#ffd600}
+#aim{position:absolute;inset:0;z-index:25;background:radial-gradient(circle at 50% 40%,#24344f,#05070b);overflow:hidden;touch-action:none}#aim.hide{display:none}
+#aimTop{position:absolute;top:8px;left:0;right:0;text-align:center;font-weight:800;font-size:18px;pointer-events:none}
+#aim #aimX{position:absolute;right:10px;top:6px;z-index:3;width:48px!important;height:42px;margin:0;padding:0}
+.pop5 #pName,.pop5 #pAim,.pop5 #pX,#aim #aimAgain{display:inline-block;width:auto!important;margin:3px;padding:10px 14px;font-size:15px}
+#aim .t{position:absolute;width:112px!important;height:76px;margin:0;box-shadow:none;background:none;border:0;animation:tin .18s}#aim .t svg{width:100%;height:100%;filter:drop-shadow(0 0 10px #ff1744)}#aim .t.gold svg{filter:drop-shadow(0 0 14px #ffd600) sepia(1) saturate(6)}
+@keyframes tin{from{transform:scale(.2)}}
+`; document.head.appendChild(css);
+
+// हर button पर: मुलायम "टिक", हल्का vibration और चमक
+function tap(){
+  audio=audio||new (window.AudioContext||window.webkitAudioContext)(); if(audio.state==='suspended') audio.resume();
+  const t=audio.currentTime;
+  for(const [f,v,d,at] of [[1250,.16,.07,0],[1880,.1,.12,.025],[180,.3,.06,0]]){ const o=audio.createOscillator(), g=audio.createGain(); o.frequency.value=f; g.gain.setValueAtTime(v*opts.vol/100,t+at); g.gain.exponentialRampToValueAtTime(.001,t+at+d); o.connect(g).connect(audio.destination); o.start(t+at); o.stop(t+at+d+.02); }
+}
+const oldBeep=beep;
+beep=(f,d)=>{ if(d<=.1 && f>=600 && f<=900 && $('play').classList.contains('hide')) return; oldBeep(f,d); };   // पुरानी कर्कश click बंद
+document.addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('button,a,.card');
+  if(!b||b.closest('#play')||b.closest('#aim .t')) return;
+  tap(); buzz(15);
+  const r=b.getBoundingClientRect(), s=document.createElement('i'); s.className='tapfx';
+  s.style.left=(e.clientX||r.left+r.width/2)+'px'; s.style.top=(e.clientY||r.top+r.height/2)+'px';
+  document.body.appendChild(s); setTimeout(()=>s.remove(),500);
+},true);
+
+// player rank
+const RANKS=[[0,'🥉','Rookie'],[200,'🥈','Soldier'],[600,'🥇','Sharpshooter'],[1500,'💎','Commander'],[3500,'👑','Legend']];
+const P5=wallet.prof=Object.assign({name:'',xp:0,kills:0,matches:0,wins:0,best:0},wallet.prof);
+const rankOf=x=>RANKS.reduce((a,r,i)=>x>=r[0]?i:a,0);
+const nameOf=()=>P5.name||T('Player','खिलाड़ी');
+const esc=t=>t.replace(/[<>&"]/g,'');
+const bar=()=>{ const i=rankOf(P5.xp), a=RANKS[i][0], b=RANKS[i+1]?RANKS[i+1][0]:a; return '<span class="xp"><u style="width:'+(b>a?Math.min(100,(P5.xp-a)/(b-a)*100):100)+'%"></u></span>'; };
+const prof=document.createElement('button'); prof.id='prof'; $('menu').appendChild(prof);
+const paintProf=()=>{ const r=RANKS[rankOf(P5.xp)]; prof.innerHTML='<i>'+r[1]+'</i><span><b>'+esc(nameOf())+'</b>'+r[2]+' · '+P5.xp+' XP'+bar()+'</span>'; };
+function gain(xp){
+  const before=rankOf(P5.xp); P5.xp+=xp;
+  const now=rankOf(P5.xp);
+  if(now>before){ const prize=now*150; wallet.coins+=prize; const el=document.createElement('div'); el.className='banner'; el.textContent=RANKS[now][1]+' '+RANKS[now][2]+'!  +'+prize+' 🪙'; document.body.appendChild(el); setTimeout(()=>el.remove(),2600); window.sfx&&sfx('heal'); }
+  saveWallet(); paintProf();
+}
+let was='', kills=0;
+setInterval(()=>{
+  const now=S.phase, mine=S.p[me];
+  if(now==='play'&&was!=='play'){ kills=mine?(mine.k||0):0; P5.matches++; gain(10); }
+  if(mine&&(now==='play'||now==='over')){ const k=mine.k||0; if(k>kills){ P5.kills+=k-kills; gain((k-kills)*20); } kills=k; }
+  if(now==='over'&&was==='play'&&mine&&(mine.hp>0||S.p.some((p,i)=>p.hp>0&&teamOf(i)===teamOf(me)))){ P5.wins++; gain(60); }
+  was=now;
+},250);
+
+const card=document.createElement('div'); card.className='pop5 hide'; $('menu').appendChild(card);
+function drawCard(){
+  const i=rankOf(P5.xp), nx=RANKS[i+1];
+  card.innerHTML='<div><b style="font-size:18px">'+RANKS[i][1]+' '+esc(nameOf())+' · '+RANKS[i][2]+'</b>'+bar()+
+   '<small>'+(nx?T((nx[0]-P5.xp)+' XP to '+nx[2],nx[2]+' के लिए '+(nx[0]-P5.xp)+' XP और'):T('Top rank!','सबसे ऊँचा rank!'))+'</small><div class="stats"><span><b>'+P5.matches+'</b>Matches</span><span><b>'+P5.kills+'</b>Kills</span><span><b>'+P5.wins+'</b>Wins</span><span><b>'+P5.best+'</b>'+T('Aim best','निशाना best')+'</span></div>'+
+   '<button id="pName">✏️ '+T('Name','नाम')+'</button> <button id="pAim">🎯 '+T('30s Aim game','30 sec निशाना')+'</button> <button id="pX">'+T('Close','बंद')+'</button></div>';
+}
+prof.onclick=()=>{ drawCard(); card.classList.remove('hide'); };
+card.onclick=e=>{
+  const id=e.target.id;
+  if(id==='pX'||e.target===card) return card.classList.add('hide');
+  if(id==='pName'){ const n=window.prompt?prompt(T('Your name','आपका नाम'),P5.name):null; if(n!==null){ P5.name=n.trim().slice(0,14); saveWallet(); paintProf(); drawCard(); } }
+  if(id==='pAim'){ card.classList.add('hide'); startAim(); }
+};
+
+// 30 सेकंड निशाना game: camera की ज़रूरत नहीं
+const aim=document.createElement('div'); aim.id='aim'; aim.className='hide';
+aim.innerHTML='<div id="aimTop"></div><button id="aimX">✖</button>'; document.body.appendChild(aim);
+let score=0, end=0, timer=0, born=0;
+function spawn(){
+  aim.querySelectorAll('.t').forEach(t=>t.remove());
+  const b=document.createElement('button'), gold=Math.random()<.12; b.className='t'+(gold?' gold':''); b.innerHTML=DRONE;
+  b.style.left=(5+Math.random()*78)+'%'; b.style.top=(18+Math.random()*60)+'%'; born=Date.now();
+  b.onpointerdown=e=>{ e.preventDefault(); score+=gold?5:1; window.sfx&&sfx(gold?'head':'hit',.6); buzz(20); paintAim(); spawn(); };
+  aim.appendChild(b);
+}
+const paintAim=()=>{ $('aimTop').textContent='🎯 '+score+'   ⏱️ '+Math.max(0,Math.ceil((end-Date.now())/1000)); };
+function startAim(){
+  tap(); score=0; end=Date.now()+30000; aim.classList.remove('hide'); paintAim(); spawn(); clearInterval(timer);
+  timer=setInterval(()=>{
+    paintAim();
+    if(Date.now()>end){ clearInterval(timer); aim.querySelectorAll('.t').forEach(t=>t.remove());
+      const best=score>P5.best; if(best) P5.best=score; const coins=Math.min(score,40); wallet.coins+=coins; gain(score); window.sfx&&sfx('kill');
+      $('aimTop').innerHTML='🎯 '+score+(best?' · '+T('New best!','नया record!'):'')+' · +'+coins+' 🪙<br><button id="aimAgain">🔁 '+T('Again','फिर से')+'</button>'; $('aimTop').style.pointerEvents='auto'; $('aimTop').style.top='35%';
+      $('aimAgain').onclick=()=>{ $('aimTop').style.pointerEvents=''; $('aimTop').style.top=''; startAim(); };
+    } else if(Date.now()-born>1100) spawn();
+  },100);
+}
+$('aimX').onclick=()=>{ clearInterval(timer); aim.classList.add('hide'); $('aimTop').style.pointerEvents=''; $('aimTop').style.top=''; };
+paintProf();
 })();
 </script>
 </body>
